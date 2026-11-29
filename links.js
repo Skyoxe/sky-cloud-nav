@@ -27,7 +27,7 @@ const SITE = {
   channelUrl: "https://pd.qq.com/s/4jfjlmhx9?b=9",
 
   // 加入Q群按钮：点一下直接跳转 QQ 群聊邀请链接（新标签页打开）
-  qqGroupUrl: "https://qun.qq.com/universal-share/share?ac=1&authKey=Jg9Ypv0NGuvwQSYLYaJqpwE3SFKvEvm9Ke7W6Wf2GnC5O75sJTLUvaAJcHGOzyFS&busi_data=eyJncm91cENvZGUiOiIxMDUxODkxOTc4IiwidG9rZW4iOiI1N1VzV0xiSnp5QzVkM2RJR3FYMW9JcTBNMGJTSDhlVUQxcUs3WXJDaVl1SmFXd2JDMEtFNjl0U1dBdVh6U0NXIiwidWluIjoiMTE0NzgxNDA4MCJ9&data=DXJQlsgzTkqThOvJpKmtKaWiSE6MddPHAjTnwr2RBJhvnjvq6AaSbiI9psKAdqvSGRVQ836ERsdp4G_zw03-qg&svctype=4&tempid=h5_group_info",
+  qqGroupUrl: "https://qun.qq.com/universal-share/share?ac=1&authKey=altcI7ASscPPofrB5sf8EFqVvWrNWw0ir9WMy7FXOVqFlY%2FrqkhutI%2F%2BQ39k4Iqt&busi_data=eyJncm91cENvZGUiOiIxMTI4OTAzODIzIiwidG9rZW4iOiI3MFRML29NL2ZnZ090NjFQejNUMzVlKzR3dGk4clBKMi83blBzb00yM0dLeHZBcjNrMGlWck5ybmhtUmV3TFNWIiwidWluIjoiMzUxMzcwMTU2OSJ9&data=2zLFwtgM8GGhvbIzrtzfc4qZ3rKim9VNjFC3xGLh1e-ikZauFFjXjWbgtmvYF8ULpOZPcsaZmVfW9TDQ19Sj7A&svctype=4&tempid=h5_group_info",
 
   // 备用：频道二维码弹窗配置。当前按钮已改为直接跳链接，暂不显示；
   // 想恢复弹窗，把下面 BUTTON_GROUPS 里「加入频道」的 action 改回 "qr" 即可。
