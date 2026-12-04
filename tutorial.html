@@ -143,9 +143,8 @@ button.entry[aria-expanded="true"] .ico svg{animation:jelly-float 2.2s ease-in-o
 .children .entry.long .ico{flex-basis:40px;height:40px;margin-top:2px}
 .children .entry.long .ico svg{width:20px;height:20px}
 .children .entry.long .txt strong{font-size:.9rem;line-height:1.45;word-break:break-all}
-/* 子按钮下方的独立说明文字 */
-.entry-note-wrap{display:block;min-width:0}
-.entry-note{margin:6px 0 4px;padding:11px 14px;border-radius:12px;font-size:.82rem;line-height:1.6;color:#ffd9a8;background:linear-gradient(135deg,rgba(255,180,90,.1),rgba(255,130,90,.06));border:1px solid rgba(255,190,120,.2);word-break:break-all}
+/* 按钮内的说明小字 */
+.entry .txt small.note{display:block;margin-top:7px;padding:7px 10px;border-radius:10px;font-size:.78rem;line-height:1.55;color:#ffd9a8;background:linear-gradient(135deg,rgba(255,180,90,.12),rgba(255,130,90,.06));border:1px solid rgba(255,190,120,.18);word-break:break-all}
 .entry .txt{min-width:0}
 .entry .txt strong{display:block;font-size:1.15rem;font-weight:600;line-height:1.35}
 .entry .txt small{display:block;margin-top:5px;font-size:.8rem;color:var(--muted)}
@@ -284,7 +283,8 @@ const ARROW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke
   /* 单个入口：有 url 就是跳转链接，没有就是普通展示块 */
   const entryHtml = (it, i = 0) => {
     const sub = it.sub !== undefined ? it.sub : (it.url ? "点击跳转" : "链接待填");
-    const text = `<span class="txt"><strong>${it.label}</strong>${sub ? `<small>${sub}</small>` : ""}</span>`;
+    const noteHtml = it.note ? `<small class="note">${it.note}</small>` : "";
+    const text = `<span class="txt"><strong>${it.label}</strong>${sub ? `<small>${sub}</small>` : ""}${noteHtml}</span>`;
     const body = `${iconHtml(it.icon)}${text}<span class="arrow">${ARROW}</span>`;
     const cls = `entry${it.long ? " long" : ""}${it.video ? " playable" : ""}`;
     let el;
@@ -294,10 +294,6 @@ const ARROW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke
       el = `<a class="${cls}" style="--j:${i}" href="${it.url}" target="_blank" rel="noopener noreferrer">${body}</a>`;
     } else {
       el = `<div class="${cls}" style="--j:${i}">${body}</div>`;
-    }
-    /* note：按钮下方单独一段说明文字 */
-    if (it.note) {
-      return `<div class="entry-note-wrap">${el}<p class="entry-note">${it.note}</p></div>`;
     }
     return el;
   };
