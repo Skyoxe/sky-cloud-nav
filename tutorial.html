@@ -153,6 +153,7 @@ button.entry[aria-expanded="true"] .ico svg{animation:jelly-float 2.2s ease-in-o
 .vnote{margin:14px 0 2px;padding:12px 15px;border-radius:12px;font-size:.88rem;line-height:1.65;color:#ffd9a8;background:linear-gradient(135deg,rgba(255,180,90,.13),rgba(255,130,90,.07));border:1px solid rgba(255,190,120,.22);word-break:break-all;white-space:pre-line}
 .vnote[hidden]{display:none!important}
 .vnote-red{color:#ff6b8a;font-weight:600}
+.vnote-img{display:block;width:100%;height:auto;border-radius:12px;margin:14px auto;border:1px solid rgba(255,255,255,.16)}
 /* 纯文字教程弹窗：隐藏视频区，说明文字放大更易读 */
 .video-card.no-video .video-list{display:none}
 .video-card.no-video .vnote{margin:2px 0 4px;padding:18px 20px;font-size:.98rem;line-height:1.9;color:#eae4ff;background:linear-gradient(135deg,rgba(123,104,238,.17),rgba(74,144,217,.1));border-color:rgba(160,150,255,.3)}
@@ -289,7 +290,8 @@ const ENTRIES = [
       },
       {
         label: "直装", icon: "download", sub: "",
-        note: "直接下载官服直装的，设置里给光遇打开悬浮窗权限 → 勾选模拟 iOS → 输入账号登录，如果不是就大退重新登录一下。\n\n其他的挂不一定是这个方式，直接登录账号然后就可以勾选登录渠道了。\n\n下载三端的，没有就下载标注 iOS 的，都没有就下载官服的，打开悬浮窗权限，如果没有勾选 iOS 的界面就直接输入账号登录。",
+        note: "直接下载官服直装的，设置里给光遇打开悬浮窗权限 → 勾选模拟 iOS → 输入账号登录，如果不是就大退重新登录一下。[[IMG1]]其他的挂不一定是这个方式，直接登录账号然后就可以勾选登录渠道了。\n\n下载三端的，没有就下载标注 iOS 的，都没有就下载官服的，打开悬浮窗权限，如果没有勾选 iOS 的界面就直接输入账号登录。",
+        noteImages: ["assets/ios-zhizhuang.jpg"],
       },
       { label: "苹果ID账号", url: "", icon: "apple", sub: "" },
     ],
@@ -350,7 +352,7 @@ const ARROW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke
     let el;
     if (srcs.length || hasNote) {
       const kind = srcs.length ? `data-video="${escAttr(srcs.join("|"))}"` : `data-note-only="1"`;
-      el = `<button class="${cls}" style="--j:${i}" type="button" ${kind} data-title="${escAttr(it.label)}" data-note="${escAttr(it.note || "")}" data-note-red="${escAttr(it.noteRed || "")}">${body}</button>`;
+      el = `<button class="${cls}" style="--j:${i}" type="button" ${kind} data-title="${escAttr(it.label)}" data-note="${escAttr(it.note || "")}" data-note-red="${escAttr(it.noteRed || "")}" data-note-images="${escAttr(JSON.stringify(it.noteImages || []))}">${body}</button>`;
     } else if (it.url) {
       el = `<a class="${cls}" style="--j:${i}" href="${it.url}" target="_blank" rel="noopener noreferrer">${body}</a>`;
     } else {
@@ -411,9 +413,27 @@ const ARROW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke
     videoTitle.textContent = btn.dataset.title || "教程说明";
     const note = btn.dataset.note || "";
     const red = btn.dataset.noteRed || "";
+    let imgs = [];
+    try { imgs = JSON.parse(btn.dataset.noteImages || "[]"); } catch (_) {}
     videoNote.textContent = "";
-    if (note || red) {
-      if (note) videoNote.appendChild(document.createTextNode(note));
+    if (note || red || imgs.length) {
+      /* note 里的 [[IMG1]] [[IMG2]] … 会替换成 noteImages 里对应的图片 */
+      note.split(/(\[\[IMG\d+\]\])/g).forEach((tk) => {
+        if (!tk) return;
+        const m = /^\[\[IMG(\d+)\]\]$/.exec(tk);
+        if (m) {
+          const src = imgs[Number(m[1]) - 1];
+          if (src) {
+            const img = document.createElement("img");
+            img.className = "vnote-img";
+            img.src = src;
+            img.alt = "教程图片";
+            videoNote.appendChild(img);
+          }
+        } else {
+          videoNote.appendChild(document.createTextNode(tk));
+        }
+      });
       if (red) {
         const span = document.createElement("span");
         span.className = "vnote-red";
