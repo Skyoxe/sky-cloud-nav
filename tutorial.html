@@ -150,8 +150,11 @@ button.entry[aria-expanded="true"] .ico svg{animation:jelly-float 2.2s ease-in-o
 .children .entry.long .ico svg{width:20px;height:20px}
 .children .entry.long .txt strong{font-size:.9rem;line-height:1.45;word-break:break-all}
 /* 视频弹窗内的说明文字 */
-.vnote{margin:14px 0 2px;padding:12px 15px;border-radius:12px;font-size:.88rem;line-height:1.65;color:#ffd9a8;background:linear-gradient(135deg,rgba(255,180,90,.13),rgba(255,130,90,.07));border:1px solid rgba(255,190,120,.22);word-break:break-all}
+.vnote{margin:14px 0 2px;padding:12px 15px;border-radius:12px;font-size:.88rem;line-height:1.65;color:#ffd9a8;background:linear-gradient(135deg,rgba(255,180,90,.13),rgba(255,130,90,.07));border:1px solid rgba(255,190,120,.22);word-break:break-all;white-space:pre-line}
 .vnote[hidden]{display:none!important}
+/* 纯文字教程弹窗：隐藏视频区，说明文字放大更易读 */
+.video-card.no-video video{display:none}
+.video-card.no-video .vnote{margin:2px 0 4px;padding:18px 20px;font-size:.98rem;line-height:1.9;color:#eae4ff;background:linear-gradient(135deg,rgba(123,104,238,.17),rgba(74,144,217,.1));border-color:rgba(160,150,255,.3)}
 .entry .txt{min-width:0}
 .entry .txt strong{display:block;font-size:1.15rem;font-weight:600;line-height:1.35}
 .entry .txt small{display:block;margin-top:5px;font-size:.8rem;color:var(--muted)}
@@ -244,8 +247,14 @@ const ENTRIES = [
       {
         label: "直装", icon: "download", sub: "",
         children: [
-          { label: "荣耀和华为", url: "", icon: "install", sub: "" },
-          { label: "哔哩哔哩九游应用宝vivo", url: "", icon: "list", sub: "" },
+          {
+            label: "荣耀和华为", icon: "install", sub: "点击查看说明",
+            note: "华为渠道服和荣耀渠道服只能使用插件。\n具体教程看渠道服插件版。",
+          },
+          {
+            label: "哔哩哔哩九游应用宝vivo", icon: "list", sub: "点击查看说明",
+            note: "哔哩哔哩和九游不能一键登录，需要用手机号登录。\n切换账号，手机号验证码登录。\n\n应用宝登录教程\n点击QQ登录，点击切换账号，然后选择添加账号，选择扫码登录，然后截图保存二维码，去我们的QQ 扫码即可。\n微信登录的要删掉手机上的微信，然后再点微信登录，就直接会有扫码登了。微信的建议用框架。",
+          },
         ],
       },
     ],
@@ -301,16 +310,19 @@ const ARROW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke
   const grid = document.getElementById("entry-grid");
   const wrapSvg = (inner) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${inner}</svg>`;
   const iconHtml = (name) => `<span class="ico" data-ico="${name}">${wrapSvg(ICONS[name] || ICONS.plugin)}</span>`;
+  const escAttr = (s) => String(s).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\n/g, "&#10;");
 
-  /* 单个入口：有 url 就是跳转链接，没有就是普通展示块 */
+  /* 单个入口：有 url 就跳转；有 video/note 就弹窗；否则普通展示块 */
   const entryHtml = (it, i = 0) => {
     const sub = it.sub !== undefined ? it.sub : (it.url ? "点击跳转" : "链接待填");
     const text = `<span class="txt"><strong>${it.label}</strong>${sub ? `<small>${sub}</small>` : ""}</span>`;
     const body = `${iconHtml(it.icon)}${text}<span class="arrow">${ARROW}</span>`;
-    const cls = `entry${it.long ? " long" : ""}${it.video ? " playable" : ""}`;
+    const hasNote = it.note && !it.video;
+    const cls = `entry${it.long ? " long" : ""}${it.video ? " playable" : ""}${hasNote ? " notable" : ""}`;
     let el;
-    if (it.video) {
-      el = `<button class="${cls}" style="--j:${i}" type="button" data-video="${it.video}" data-title="${it.label}" data-note="${it.note ? it.note.replace(/"/g, "&quot;") : ""}">${body}</button>`;
+    if (it.video || hasNote) {
+      const kind = it.video ? `data-video="${escAttr(it.video)}"` : `data-note-only="1"`;
+      el = `<button class="${cls}" style="--j:${i}" type="button" ${kind} data-title="${escAttr(it.label)}" data-note="${escAttr(it.note || "")}">${body}</button>`;
     } else if (it.url) {
       el = `<a class="${cls}" style="--j:${i}" href="${it.url}" target="_blank" rel="noopener noreferrer">${body}</a>`;
     } else {
@@ -353,15 +365,16 @@ const ARROW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke
     }
   });
 
-  /* 视频弹窗：点带 data-video 的按钮播放 */
+  /* 弹窗：点带 data-video 的按钮播放视频；点 data-note-only 的按钮只看文字说明 */
   const modal = document.getElementById("video-modal");
+  const videoCard = modal.querySelector(".video-card");
   const player = document.getElementById("video-player");
   const videoTitle = document.getElementById("video-title");
   const videoNote = document.getElementById("video-note");
   grid.addEventListener("click", (e) => {
-    const btn = e.target.closest("[data-video]");
+    const btn = e.target.closest("[data-video], [data-note-only]");
     if (!btn) return;
-    videoTitle.textContent = btn.dataset.title || "视频教程";
+    videoTitle.textContent = btn.dataset.title || "教程说明";
     const note = btn.dataset.note || "";
     if (note) {
       videoNote.textContent = note;
@@ -370,11 +383,18 @@ const ARROW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke
       videoNote.textContent = "";
       videoNote.hidden = true;
     }
-    player.src = btn.dataset.video;
+    if (btn.dataset.video) {
+      videoCard.classList.remove("no-video");
+      player.src = btn.dataset.video;
+    } else {
+      videoCard.classList.add("no-video");
+      player.removeAttribute("src");
+      player.load();
+    }
     modal.classList.add("open");
     modal.setAttribute("aria-hidden", "false");
     document.body.style.overflow = "hidden";
-    player.play().catch(() => {});
+    if (btn.dataset.video) player.play().catch(() => {});
   });
   const closeVideo = () => {
     modal.classList.remove("open");
@@ -384,6 +404,7 @@ const ARROW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke
     player.currentTime = 0;
     player.removeAttribute("src");
     player.load();
+    videoCard.classList.remove("no-video");
     videoNote.hidden = true;
     videoNote.textContent = "";
   };
