@@ -143,8 +143,9 @@ button.entry[aria-expanded="true"] .ico svg{animation:jelly-float 2.2s ease-in-o
 .children .entry.long .ico{flex-basis:40px;height:40px;margin-top:2px}
 .children .entry.long .ico svg{width:20px;height:20px}
 .children .entry.long .txt strong{font-size:.9rem;line-height:1.45;word-break:break-all}
-/* 按钮内的说明小字 */
-.entry .txt small.note{display:block;margin-top:7px;padding:7px 10px;border-radius:10px;font-size:.78rem;line-height:1.55;color:#ffd9a8;background:linear-gradient(135deg,rgba(255,180,90,.12),rgba(255,130,90,.06));border:1px solid rgba(255,190,120,.18);word-break:break-all}
+/* 视频弹窗内的说明文字 */
+.vnote{margin:14px 0 2px;padding:12px 15px;border-radius:12px;font-size:.88rem;line-height:1.65;color:#ffd9a8;background:linear-gradient(135deg,rgba(255,180,90,.13),rgba(255,130,90,.07));border:1px solid rgba(255,190,120,.22);word-break:break-all}
+.vnote[hidden]{display:none!important}
 .entry .txt{min-width:0}
 .entry .txt strong{display:block;font-size:1.15rem;font-weight:600;line-height:1.35}
 .entry .txt small{display:block;margin-top:5px;font-size:.8rem;color:var(--muted)}
@@ -202,6 +203,7 @@ button.entry[aria-expanded="true"] .ico svg{animation:jelly-float 2.2s ease-in-o
       </button>
     </div>
     <video id="video-player" controls playsinline preload="none"></video>
+    <p class="vnote" id="video-note" hidden></p>
   </div>
 </div>
 
@@ -283,13 +285,12 @@ const ARROW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke
   /* 单个入口：有 url 就是跳转链接，没有就是普通展示块 */
   const entryHtml = (it, i = 0) => {
     const sub = it.sub !== undefined ? it.sub : (it.url ? "点击跳转" : "链接待填");
-    const noteHtml = it.note ? `<small class="note">${it.note}</small>` : "";
-    const text = `<span class="txt"><strong>${it.label}</strong>${sub ? `<small>${sub}</small>` : ""}${noteHtml}</span>`;
+    const text = `<span class="txt"><strong>${it.label}</strong>${sub ? `<small>${sub}</small>` : ""}</span>`;
     const body = `${iconHtml(it.icon)}${text}<span class="arrow">${ARROW}</span>`;
     const cls = `entry${it.long ? " long" : ""}${it.video ? " playable" : ""}`;
     let el;
     if (it.video) {
-      el = `<button class="${cls}" style="--j:${i}" type="button" data-video="${it.video}" data-title="${it.label}">${body}</button>`;
+      el = `<button class="${cls}" style="--j:${i}" type="button" data-video="${it.video}" data-title="${it.label}" data-note="${it.note ? it.note.replace(/"/g, "&quot;") : ""}">${body}</button>`;
     } else if (it.url) {
       el = `<a class="${cls}" style="--j:${i}" href="${it.url}" target="_blank" rel="noopener noreferrer">${body}</a>`;
     } else {
@@ -333,10 +334,19 @@ const ARROW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke
   const modal = document.getElementById("video-modal");
   const player = document.getElementById("video-player");
   const videoTitle = document.getElementById("video-title");
+  const videoNote = document.getElementById("video-note");
   grid.addEventListener("click", (e) => {
     const btn = e.target.closest("[data-video]");
     if (!btn) return;
     videoTitle.textContent = btn.dataset.title || "视频教程";
+    const note = btn.dataset.note || "";
+    if (note) {
+      videoNote.textContent = note;
+      videoNote.hidden = false;
+    } else {
+      videoNote.textContent = "";
+      videoNote.hidden = true;
+    }
     player.src = btn.dataset.video;
     modal.classList.add("open");
     modal.setAttribute("aria-hidden", "false");
@@ -351,6 +361,8 @@ const ARROW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke
     player.currentTime = 0;
     player.removeAttribute("src");
     player.load();
+    videoNote.hidden = true;
+    videoNote.textContent = "";
   };
   document.getElementById("video-close").addEventListener("click", closeVideo);
   modal.addEventListener("click", (e) => { if (e.target === modal) closeVideo(); });
