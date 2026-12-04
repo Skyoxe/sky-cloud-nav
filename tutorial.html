@@ -1,20 +1,50 @@
 <!doctype html>
-<html lang="zh-CN">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#1a1a2e">
-<meta name="description" content="Sky·光遇 · 使用教程视频">
+<html lang="zh-CN" data-page-node-id="u0MDPfqfi6yg8ZDnXdJLoO">
+<head data-page-node-id="7WBsB69xcAOHZMOGe8hBex">
+<meta charset="utf-8" data-page-node-id="MMnGpycXMIsopMjBGAqOcD">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" data-page-node-id="9tXEjBBnsOdkDqyILxUIgc">
+<meta name="theme-color" content="#1a1a2e" data-page-node-id="SePC8W64z4MSpyyKOLHaPf">
+<meta name="description" content="Sky·光遇 · 版本入口" data-page-node-id="1f0pj3dPnnAUW4ojsvYgAb">
 <title>Sky·光遇 · 教程</title>
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon.svg" type="image/svg+xml" data-page-node-id="TExRw4r3ltCUSHnXrJfYaG">
 <style>
 :root{
   --bg:#1a1a2e; --text:#fff; --muted:rgba(255,255,255,.58);
-  --c1:#4a90d9; --c2:#7b68ee; --c3:#ff6b6b;
   --glass:rgba(255,255,255,.05); --border:rgba(255,255,255,.11);
 }
 *{margin:0;padding:0;box-sizing:border-box}
 html{color-scheme:dark}
+/* ===== 果冻动效 ===== */
+@keyframes jelly-in{
+  0%{opacity:0;transform:translateY(26px) scale(.72,.86)}
+  45%{opacity:1;transform:translateY(-6px) scale(1.06,.94)}
+  70%{transform:translateY(2px) scale(.97,1.03)}
+  86%{transform:translateY(-1px) scale(1.02,.99)}
+  100%{opacity:1;transform:translateY(0) scale(1)}
+}
+@keyframes jelly-pop{
+  from{opacity:0;transform:translateY(-14px) scale(.7,.8)}
+  60%{opacity:1;transform:translateY(3px) scale(1.08,.93)}
+  80%{transform:translateY(-1px) scale(.97,1.03)}
+  to{opacity:1;transform:translateY(0) scale(1)}
+}
+@keyframes jelly-press{
+  0%{transform:translateY(0) scale(1,1)}
+  30%{transform:translateY(2px) scale(1.09,.86)}
+  55%{transform:translateY(-2px) scale(.9,1.12)}
+  75%{transform:translateY(1px) scale(1.04,.97)}
+  100%{transform:translateY(0) scale(1,1)}
+}
+@keyframes jelly-float{
+  0%,100%{transform:translateY(0) rotate(-2deg)}
+  50%{transform:translateY(-5px) rotate(2deg)}
+}
+@keyframes jelly-wobble{
+  0%,100%{transform:scale(1,1)}
+  28%{transform:scale(1.08,.93)}
+  52%{transform:scale(.94,1.06)}
+  76%{transform:scale(1.03,.98)}
+}
 body{
   min-height:100vh; background:var(--bg); color:var(--text);
   font-family:"Outfit","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
@@ -28,127 +58,294 @@ body::before{
     radial-gradient(ellipse 50% 40% at 88% 8%, rgba(123,104,238,.18), transparent 70%),
     radial-gradient(ellipse 60% 40% at 50% 100%, rgba(255,107,170,.08), transparent 70%);
 }
-.wrap{max-width:980px;margin:0 auto}
-.top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:42px;flex-wrap:wrap}
+.wrap{max-width:900px;margin:0 auto}
+.top{margin-bottom:46px}
 .back{
   display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:999px;
   background:var(--glass);border:1px solid var(--border);color:var(--text);
   text-decoration:none;font-size:14px;transition:background .2s,border-color .2s;
 }
 .back:hover{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.22)}
+.back:active{animation:jelly-press .42s ease-out}
 .back svg{width:16px;height:16px}
-.count{font-size:13px;color:var(--muted)}
-.hero{text-align:center;margin-bottom:40px}
+.hero{text-align:center;margin-bottom:44px}
 .hero h1{
   font-size:clamp(2.2rem,7vw,3.6rem);letter-spacing:.02em;line-height:1.15;
   background:linear-gradient(100deg,#fff 10%,#c9c2ff 55%,#8ab6ff 95%);
   -webkit-background-clip:text;background-clip:text;color:transparent;
 }
 .hero p{margin-top:12px;color:var(--muted);font-size:clamp(.9rem,2.5vw,1.05rem)}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:22px}
-.card{
-  background:var(--glass);border:1px solid var(--border);border-radius:20px;
-  overflow:hidden;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+.grid{display:grid;grid-template-columns:1fr;gap:16px;max-width:560px;margin:0 auto}
+.entry{
+  display:flex;align-items:center;gap:16px;min-height:110px;padding:22px;
+  border-radius:20px;text-decoration:none;color:var(--text);
+  background:var(--glass);border:1px solid var(--border);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
   box-shadow:0 12px 40px rgba(0,0,0,.18);
+  transform-origin:center center;
+  animation:jelly-in .78s cubic-bezier(.22,.9,.3,1.2) backwards;
+  animation-delay:calc(var(--j,0) * 85ms);
+  transition:transform .38s cubic-bezier(.34,1.56,.64,1),background .25s,border-color .25s,box-shadow .3s;
 }
-.frame{
-  position:relative;aspect-ratio:16/9;display:grid;place-items:center;
-  background:linear-gradient(135deg,rgba(74,144,217,.18),rgba(123,104,238,.2));
+a.entry:hover,button.entry:hover{
+  transform:translateY(-4px) scale(1.018,.985);
+  background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.26);
+  box-shadow:0 18px 46px rgba(0,0,0,.26),0 0 0 1px rgba(160,150,255,.12);
 }
-.frame iframe,.frame video{width:100%;height:100%;border:0;display:block;object-fit:contain}
-.frame .ph{
-  font-size:13px;letter-spacing:.08em;color:rgba(255,255,255,.62);
-  display:flex;flex-direction:column;align-items:center;gap:10px;
+a.entry:active,button.entry:active{animation:jelly-press .46s ease-out!important}
+button.entry{font:inherit;color:inherit;text-align:left;width:100%;cursor:pointer}
+.entry.playable .txt strong::after{content:"▶ 视频";display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;font-size:.66rem;font-weight:600;vertical-align:middle;color:#9be7ff;background:rgba(90,180,255,.18);border:1px solid rgba(130,210,255,.35)}
+.group{display:flex;flex-direction:column;gap:10px;min-width:0;animation:jelly-in .78s cubic-bezier(.22,.9,.3,1.2) backwards;animation-delay:calc(var(--j,0) * 85ms)}
+.group > .entry{animation:none}
+.children{display:grid;gap:10px;padding-left:26px}
+.children[hidden]{display:none!important}
+.children .entry{
+  min-height:74px;padding:14px 18px;
+  animation:jelly-pop .55s cubic-bezier(.34,1.56,.64,1) backwards;
+  animation-delay:calc(var(--j,0) * 90ms + 90ms);
 }
-.frame .ph svg{width:44px;height:44px;opacity:.65}
-.meta{padding:16px 18px 20px}
-.meta h2{font-size:1.05rem;font-weight:600;line-height:1.4}
-.meta p{margin-top:6px;font-size:.88rem;color:var(--muted);line-height:1.6}
-.tip{
-  margin-top:38px;background:var(--glass);border:1px solid var(--border);
-  border-radius:16px;padding:4px 18px;
+.children .ico{flex-basis:44px;height:44px;border-radius:13px}
+.children .ico svg{width:22px;height:22px}
+.children .txt strong{font-size:1rem}
+.children .arrow{opacity:.4}
+.entry .arrow{transition:transform .42s cubic-bezier(.34,1.56,.64,1)}
+button.entry[aria-expanded="true"] .arrow{transform:rotate(90deg)}
+button.entry[aria-expanded="true"] .ico svg{animation:jelly-float 2.2s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){
+  .entry,.group,.children .entry{animation:none!important;transition-duration:.01ms!important}
+  button.entry[aria-expanded="true"] .ico svg{animation:none}
 }
-.tip summary{cursor:pointer;padding:14px 0;font-size:.95rem;color:var(--muted)}
-.tip[open] summary{border-bottom:1px solid var(--border);color:var(--text)}
-.tip-body{padding:16px 0;font-size:.88rem;line-height:1.9;color:var(--muted)}
-.tip-body code{
-  display:block;white-space:pre-wrap;word-break:break-all;margin:10px 0;
-  padding:12px 14px;border-radius:10px;background:rgba(0,0,0,.28);
-  color:#c9c2ff;font-family:ui-monospace,Consolas,monospace;font-size:.8rem;
+.entry .ico{
+  flex:0 0 56px;height:56px;border-radius:16px;display:grid;place-items:center;
+  background:linear-gradient(140deg,rgba(74,144,217,.3),rgba(123,104,238,.28));
+  border:1px solid rgba(255,255,255,.14);
+  transition:transform .42s cubic-bezier(.34,1.56,.64,1),box-shadow .3s;
 }
-.footer{text-align:center;margin-top:44px;font-size:.8rem;color:rgba(255,255,255,.4)}
-@media(max-width:520px){
+.entry:hover .ico{transform:scale(1.1) rotate(-6deg);box-shadow:0 8px 22px rgba(120,120,255,.22)}
+.entry .ico svg{width:27px;height:27px;color:var(--ic,#fff);animation:jelly-wobble 4.2s ease-in-out infinite;animation-delay:calc(var(--j,0) * .45s)}
+.children .ico svg{width:22px;height:22px;animation-delay:calc(var(--j,0) * .45s + .2s)}
+/* 每个图标一种主题色：描边 + 同色系鲜艳背景 */
+.ico[data-ico="crown"]{--ic:#ffd166;background:linear-gradient(140deg,rgba(255,196,80,.42),rgba(255,120,90,.3));border-color:rgba(255,205,110,.42);box-shadow:inset 0 1px 0 rgba(255,235,180,.3),0 6px 20px rgba(255,170,70,.2)}
+.ico[data-ico="branch"]{--ic:#c9a3ff;background:linear-gradient(140deg,rgba(180,120,255,.42),rgba(130,100,240,.3));border-color:rgba(200,160,255,.42);box-shadow:inset 0 1px 0 rgba(230,210,255,.3),0 6px 20px rgba(160,110,255,.2)}
+.ico[data-ico="game"]{--ic:#7ee0ff;background:linear-gradient(140deg,rgba(70,200,255,.42),rgba(90,110,240,.3));border-color:rgba(130,220,255,.42);box-shadow:inset 0 1px 0 rgba(200,240,255,.3),0 6px 20px rgba(80,180,255,.2)}
+.ico[data-ico="apple"]{--ic:#8ef0dc;background:linear-gradient(140deg,rgba(80,230,200,.42),rgba(90,150,255,.3));border-color:rgba(140,240,220,.42);box-shadow:inset 0 1px 0 rgba(205,255,245,.3),0 6px 20px rgba(70,220,190,.2)}
+.ico[data-ico="help"]{--ic:#ffb3c8;background:linear-gradient(140deg,rgba(255,130,180,.42),rgba(255,175,110,.3));border-color:rgba(255,180,205,.42);box-shadow:inset 0 1px 0 rgba(255,220,235,.3),0 6px 20px rgba(255,140,180,.2)}
+.ico[data-ico="puzzle"]{--ic:#7ff0c4;background:linear-gradient(140deg,rgba(80,220,180,.45),rgba(74,144,217,.3));border-color:rgba(130,240,200,.42);box-shadow:inset 0 1px 0 rgba(205,255,235,.3),0 6px 20px rgba(70,210,165,.2)}
+.ico[data-ico="download"]{--ic:#8fd0ff;background:linear-gradient(140deg,rgba(90,180,255,.45),rgba(110,120,255,.3));border-color:rgba(150,205,255,.42);box-shadow:inset 0 1px 0 rgba(215,240,255,.3),0 6px 20px rgba(90,170,255,.2)}
+.ico[data-ico="monitor"]{--ic:#c4b8ff;background:linear-gradient(140deg,rgba(120,170,255,.45),rgba(210,120,255,.3));border-color:rgba(190,175,255,.42);box-shadow:inset 0 1px 0 rgba(230,220,255,.3),0 6px 20px rgba(150,130,255,.2)}
+.ico[data-ico="mail"]{--ic:#8fd0ff;background:linear-gradient(140deg,rgba(90,180,255,.45),rgba(110,120,255,.3));border-color:rgba(150,205,255,.42)}
+.ico[data-ico="alert"]{--ic:#ffd166;background:linear-gradient(140deg,rgba(255,190,80,.45),rgba(255,120,90,.3));border-color:rgba(255,205,110,.42)}
+.ico[data-ico="install"]{--ic:#7ff0c4;background:linear-gradient(140deg,rgba(80,220,180,.45),rgba(74,144,217,.3));border-color:rgba(130,240,200,.42)}
+.ico[data-ico="shield"]{--ic:#c9a3ff;background:linear-gradient(140deg,rgba(180,120,255,.45),rgba(130,100,240,.3));border-color:rgba(200,160,255,.42)}
+.ico[data-ico="list"]{--ic:#8ef0dc;background:linear-gradient(140deg,rgba(80,230,200,.45),rgba(90,150,255,.3));border-color:rgba(140,240,220,.42)}
+/* 长文字子按钮：允许换行、缩小字号、图标对齐顶部 */
+.children .entry.long{align-items:flex-start}
+.children .entry.long .ico{flex-basis:40px;height:40px;margin-top:2px}
+.children .entry.long .ico svg{width:20px;height:20px}
+.children .entry.long .txt strong{font-size:.9rem;line-height:1.45;word-break:break-all}
+.entry .txt{min-width:0}
+.entry .txt strong{display:block;font-size:1.15rem;font-weight:600;line-height:1.35}
+.entry .txt small{display:block;margin-top:5px;font-size:.8rem;color:var(--muted)}
+.entry .arrow{margin-left:auto;flex:0 0 auto;opacity:.55}
+.entry .arrow svg{width:20px;height:20px}
+/* ===== 视频弹窗 ===== */
+.video-modal{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:20px;background:rgba(8,8,20,.82);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);opacity:0;visibility:hidden;transition:opacity .28s,visibility .28s}
+.video-modal.open{opacity:1;visibility:visible}
+.video-card{width:min(880px,100%);background:linear-gradient(160deg,rgba(255,255,255,.08),rgba(255,255,255,.03));border:1px solid rgba(255,255,255,.16);border-radius:22px;padding:18px;box-shadow:0 30px 90px rgba(0,0,0,.55);transform:scale(.9) translateY(14px);transition:transform .38s cubic-bezier(.34,1.56,.64,1)}
+.video-modal.open .video-card{transform:scale(1) translateY(0)}
+.video-card video{display:block;width:100%;max-height:70vh;border-radius:14px;background:#000}
+.video-card .vhead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.video-card .vhead strong{font-size:1.05rem;font-weight:600}
+.video-close{flex:0 0 auto;width:38px;height:38px;border-radius:50%;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.08);color:#fff;cursor:pointer;display:grid;place-items:center;transition:background .2s,transform .3s cubic-bezier(.34,1.56,.64,1)}
+.video-close:hover{background:rgba(255,255,255,.18);transform:rotate(90deg)}
+.video-close svg{width:18px;height:18px}
+@media(max-width:640px){
+  .video-card{padding:12px;border-radius:18px}
+  .video-card .vhead strong{font-size:.95rem}
+  .video-close{width:34px;height:34px}
   body{padding-left:16px;padding-right:16px}
-  .top{margin-bottom:32px;flex-direction:column;align-items:flex-start;gap:10px}
-  .grid{grid-template-columns:1fr;gap:16px}
+  .grid{gap:14px}
+  .entry{min-height:88px;padding:18px}
+  .entry .ico{flex-basis:48px;height:48px}
+  .entry .txt strong{font-size:1.05rem}
 }
 </style>
 </head>
-<body>
-<div class="wrap">
+<body data-page-node-id="Fnjr8QFo6xEkuTYVQcE23l">
+<div class="wrap" data-page-node-id="C1Sfv7qhaMtYGDhnmq7nUz">
 
-  <div class="top">
-    <a class="back" href="index.html">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+  <div class="top" data-page-node-id="UTZtm8UEPA95tbJuDUGMpR">
+    <a class="back" href="index.html" data-page-node-id="kpjjyfTBmSEl6rFORufMcO">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-page-node-id="xbdu7Tcsclwx1MhDIFuKLb"><path d="M19 12H5M12 19l-7-7 7-7" data-page-node-id="OZrlFL2IgDO2acIXE58HOm"/></svg>
       返回首页
     </a>
-    <span class="count" id="count"></span>
   </div>
 
-  <div class="hero">
-    <h1>教程</h1>
-    <p>Sky·光遇 · 跟着视频一步步来</p>
+  <div class="hero" data-page-node-id="I1SWki0EnNyUcARkfGovv0">
+    <h1 data-page-node-id="DCA2RnwM03wPqW5e1gBq57">教程</h1>
+    <p data-page-node-id="6VXk6GnSrdGsxKAehx9VFN">选择你的光遇教程</p>
   </div>
 
-  <div class="grid" id="video-grid"></div>
+  <div class="grid" id="entry-grid" data-page-node-id="ZnyjH5O6wm2oaLPSNguA5t"></div>
 
-  <details class="tip">
-    <summary>怎么添加 / 更换教程视频？（点开看说明）</summary>
-    <div class="tip-body">
-      用记事本打开本页的 <code>tutorial.html</code>，找到文件底部的 <code>VIDEOS</code> 数组，把注释里的示例取消注释、照着改就行。每一项包含标题、简介和视频代码：<br>
-      <code>// B站视频
-{ title: "01 · 下载与安装", desc: "三分钟上手", embed: '&lt;iframe src="//player.bilibili.com/player.html?bvid=BVxxxx&amp;page=1" allowfullscreen&gt;&lt;/iframe&gt;' },
+</div>
 
-// 自己上传的视频（把 mp4 放到 assets 文件夹）
-{ title: "02 · 常见问题", desc: "进不去看这里", embed: '&lt;video controls src="assets/tutorial-02.mp4"&gt;&lt;/video&gt;' },</code>
-      改完保存、上传覆盖原文件即可。视频为空时页面会显示「待更新」占位卡片。
+<!-- 视频播放弹窗 -->
+<div class="video-modal" id="video-modal" aria-hidden="true">
+  <div class="video-card" role="dialog" aria-modal="true" aria-label="视频教程">
+    <div class="vhead">
+      <strong id="video-title">视频教程</strong>
+      <button class="video-close" id="video-close" type="button" aria-label="关闭">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
     </div>
-  </details>
-
-  <div class="footer">© 2026 Sky·光遇 · 资源导航</div>
+    <video id="video-player" controls playsinline preload="none"></video>
+  </div>
 </div>
 
 <script>
 /* ============================================================
- * 教程视频配置：以后只改这里就行（一行一个视频）
- * 每一项：title=标题，desc=简介，embed=视频代码（B站 iframe 或本地 mp4 video）
- * 现在是空的，页面会显示「待更新」占位卡片。
+ * 四个跳转入口：把每项 url 换成对应的链接即可（url 留空时显示「链接待填」）
  * ============================================================ */
-const VIDEOS = [
-  // { title: "01 · 下载与安装", desc: "三分钟上手，跟着做就行", embed: '<iframe src="//player.bilibili.com/player.html?bvid=BVxxxx&page=1" scrolling="no" border="0" frameless="1" allowfullscreen="true"></iframe>' },
-  // { title: "02 · 常见问题", desc: "进不去、闪退等问题的解决办法", embed: '<video controls playsinline src="assets/tutorial-02.mp4"></video>' },
+/* 可展开入口统一用 children：[{label,url,icon}]，url 留空时仅展示（不跳转） */
+const ENTRIES = [
+  {
+    label: "官服", icon: "crown",
+    children: [
+      { label: "插件", icon: "puzzle", sub: "", video: "assets/guanfu-plugin.mp4" },
+      { label: "直装", url: "", icon: "download", sub: "" },
+    ],
+  },
+  {
+    label: "渠道服", icon: "branch",
+    children: [
+      { label: "插件", url: "", icon: "puzzle", sub: "" },
+      { label: "直装", url: "", icon: "download", sub: "" },
+    ],
+  },
+  {
+    label: "iOS【安卓登苹果】", icon: "apple",
+    children: [
+      { label: "插件", url: "", icon: "puzzle", sub: "" },
+      { label: "直装", url: "", icon: "download", sub: "" },
+      { label: "苹果ID账号", url: "", icon: "apple", sub: "" },
+    ],
+  },
+  {
+    label: "模拟器", icon: "game",
+    children: [
+      { label: "电脑", url: "", icon: "monitor", sub: "" },
+    ],
+  },
+  {
+    label: "疑惑解答", icon: "help",
+    children: [
+      { label: "邮箱登录格式错误/应用宝授权失败等登录问题", url: "", icon: "mail", sub: "", long: true },
+      { label: "进不去/闪退/一直加载游戏内闪退怎么办?", url: "", icon: "alert", sub: "", long: true },
+      { label: "无法安装的解决方案/安装不成功的看这条", url: "", icon: "install", sub: "", long: true },
+      { label: "防封指南/跑图参数/带人跑图/功能使用参数", url: "", icon: "shield", sub: "", long: true },
+      { label: "所有常见问题的解决办法总结", url: "", icon: "list", sub: "", long: true },
+    ],
+  },
 ];
 
+const ICONS = {
+  /* 主按钮：语义对应文字 */
+  crown: '<path d="M3 7l4.4 4.2L12 4.5l4.6 6.7L21 7l-2.2 12H5.2L3 7Z"/><path d="M5.2 19h13.6"/><path d="M12 8.5v6"/>',      /* 官服 = 皇冠（官方正版） */
+  branch: '<circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="7" r="2"/><path d="M6 7v10M18 9v2a4 4 0 0 1-4 4H6"/>', /* 渠道服 = 分支（多渠道） */
+  plugin: '<path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/><path d="M9 12a3 3 0 1 0 6 0 3 3 0 0 0-6 0Z"/>',
+  install: '<rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/>',
+  game: '<path d="M7 8h10a5 5 0 0 1 5 5v3a3 3 0 0 1-5.2 2.1L15 16H9l-1.8 2.1A3 3 0 0 1 2 16v-3a5 5 0 0 1 5-5Z"/><path d="M7 11v4M5 13h4M16 12h.01M18 14h.01"/>',
+  apple: '<path d="M12 7c-1.5-1.7-4-2-5.8-.6C4.3 7.9 4 11 5.3 14c1 2.3 2.6 5 4.4 5 .8 0 1.2-.5 2.3-.5s1.5.5 2.3.5c1.9 0 3.4-2.7 4.4-5 1.3-3 1-6.1-1-7.6C16 5 13.5 5.3 12 7Z"/><path d="M12 7c0-2 1.2-3.5 3-4"/>',
+  help: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.6 2.6 0 0 1 5 .9c0 1.8-2.5 2.3-2.5 4"/><path d="M12 17h.01"/>',
+  /* 子按钮：拼图 / 下载箭头 / 显示器 / 苹果，和父级图标区分开 */
+  puzzle: '<path d="M10 3h4v2a2 2 0 1 0 4 0V3h3v7h-2a2 2 0 1 0 0 4h2v7h-4v-2a2 2 0 1 0-4 0v2H5v-4h2a2 2 0 1 0 0-4H5V3h5Z"/>',
+  download: '<path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M4 17v3h16v-3"/>',
+  monitor: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/><path d="M7 9l2 2-2 2M12 13h4"/>',
+  /* 疑惑解答子项 */
+  mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
+  alert: '<path d="M12 3 2 20h20L12 3Z"/><path d="M12 9v5M12 17h.01"/>',
+  shield: '<path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6l-8-3Z"/><path d="m9 12 2 2 4-4"/>',
+  list: '<path d="M8 6h13M8 12h13M8 18h13"/><path d="M3 6h.01M3 12h.01M3 18h.01"/>',
+};
+const ARROW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
+
 (function () {
-  const grid = document.getElementById("video-grid");
-  const count = document.getElementById("count");
-  count.textContent = VIDEOS.length ? `共 ${VIDEOS.length} 个教程` : "教程整理中 · 敬请期待";
+  const grid = document.getElementById("entry-grid");
+  const wrapSvg = (inner) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${inner}</svg>`;
+  const iconHtml = (name) => `<span class="ico" data-ico="${name}">${wrapSvg(ICONS[name] || ICONS.plugin)}</span>`;
 
-  if (!VIDEOS.length) {
-    const ph = '<div class="ph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m10 8 6 4-6 4V8Z"/></svg><span>教程视频 · 待更新</span></div>';
-    grid.innerHTML = [1, 2, 3].map((n) => `
-      <article class="card">
-        <div class="frame">${ph}</div>
-        <div class="meta"><h2>教程 ${String(n).padStart(2, "0")}</h2><p>视频整理好后就会放在这里</p></div>
-      </article>`).join("");
-    return;
-  }
+  /* 单个入口：有 url 就是跳转链接，没有就是普通展示块 */
+  const entryHtml = (it, i = 0) => {
+    const sub = it.sub !== undefined ? it.sub : (it.url ? "点击跳转" : "链接待填");
+    const text = `<span class="txt"><strong>${it.label}</strong>${sub ? `<small>${sub}</small>` : ""}</span>`;
+    const body = `${iconHtml(it.icon)}${text}<span class="arrow">${ARROW}</span>`;
+    const cls = `entry${it.long ? " long" : ""}${it.video ? " playable" : ""}`;
+    if (it.video) {
+      return `<button class="${cls}" style="--j:${i}" type="button" data-video="${it.video}" data-title="${it.label}">${body}</button>`;
+    }
+    return it.url
+      ? `<a class="${cls}" style="--j:${i}" href="${it.url}" target="_blank" rel="noopener noreferrer">${body}</a>`
+      : `<div class="${cls}" style="--j:${i}">${body}</div>`;
+  };
 
-  grid.innerHTML = VIDEOS.map((v) => `
-    <article class="card">
-      <div class="frame">${v.embed || ""}</div>
-      <div class="meta"><h2>${v.title || ""}</h2><p>${v.desc || ""}</p></div>
-    </article>`).join("");
+  grid.innerHTML = ENTRIES.map((it, i) => {
+    /* 带 children 的入口（官服）：点一下展开/收起下面两个子按钮 */
+    if (it.children) {
+      const kids = it.children.map(entryHtml).join("");
+      return `<div class="group" style="--j:${i}">
+        <button class="entry" type="button" aria-expanded="false" data-toggle>
+          ${iconHtml(it.icon)}<span class="txt"><strong>${it.label}</strong></span><span class="arrow">${ARROW}</span>
+        </button>
+        <div class="children" hidden>${kids}</div>
+      </div>`;
+    }
+    return entryHtml(it, i);
+  }).join("");
+
+  /* 手风琴：点一个展开，其他已展开的自动收起（同时只开一个，省空间） */
+  grid.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-toggle]");
+    if (!btn) return;
+    const willOpen = btn.getAttribute("aria-expanded") !== "true";
+    /* 先收起全部 */
+    grid.querySelectorAll("[data-toggle]").forEach((b) => {
+      b.setAttribute("aria-expanded", "false");
+      b.nextElementSibling.hidden = true;
+    });
+    /* 再展开当前点中的（若原本已展开则是收起，保持关闭） */
+    if (willOpen) {
+      btn.setAttribute("aria-expanded", "true");
+      btn.nextElementSibling.hidden = false;
+    }
+  });
+
+  /* 视频弹窗：点带 data-video 的按钮播放 */
+  const modal = document.getElementById("video-modal");
+  const player = document.getElementById("video-player");
+  const videoTitle = document.getElementById("video-title");
+  grid.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-video]");
+    if (!btn) return;
+    videoTitle.textContent = btn.dataset.title || "视频教程";
+    player.src = btn.dataset.video;
+    modal.classList.add("open");
+    modal.setAttribute("aria-hidden", "false");
+    document.body.style.overflow = "hidden";
+    player.play().catch(() => {});
+  });
+  const closeVideo = () => {
+    modal.classList.remove("open");
+    modal.setAttribute("aria-hidden", "true");
+    document.body.style.overflow = "";
+    player.pause();
+    player.currentTime = 0;
+    player.removeAttribute("src");
+    player.load();
+  };
+  document.getElementById("video-close").addEventListener("click", closeVideo);
+  modal.addEventListener("click", (e) => { if (e.target === modal) closeVideo(); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && modal.classList.contains("open")) closeVideo(); });
 })();
 </script>
 </body>
