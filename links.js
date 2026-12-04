@@ -29,6 +29,9 @@ const SITE = {
   // 加入Q群按钮：点一下直接跳转 QQ 群聊邀请链接（新标签页打开）
   qqGroupUrl: "https://qun.qq.com/universal-share/share?ac=1&authKey=s53HTpqHUWHwZuoRWHf%2BhS9eOIxFsiKpv%2FXh3ImLVvyh%2F0%2FcPOB9STBtEMEMGLDt&busi_data=eyJncm91cENvZGUiOiIxMTM3NjU4NDUzIiwidG9rZW4iOiJ3cDVFWTNheVF0UjRFbUg0OTJ2M3gxb0dMbWkyMFI2Q1FKdDY5L1ozWjZZaUVFVUVzUTMrYzY5UnRRamN6MWFvIiwidWluIjoiMTE0NzgxNDA4MCJ9&data=AS0adDx_l-wUJt-rmAdl1i5ywmXzJbOK9ceyHCrMFZkGhQbLYYMaQYzoYzCz3Vr-EnFuFsVYtcHzL74cn2cmTw&svctype=4&tempid=h5_group_info",
 
+  // 教程按钮：点一下在新标签页打开独立的教程页面（页面里放教程视频）
+  tutorialUrl: "tutorial.html",
+
   // 备用：频道二维码弹窗配置。当前按钮已改为直接跳链接，暂不显示；
   // 想恢复弹窗，把下面 BUTTON_GROUPS 里「加入频道」的 action 改回 "qr" 即可。
   channelName: "官方频道",
@@ -61,7 +64,8 @@ const REWARD = {
  *     "go:downloads"    平滑滚动到网盘下载区
  *     "go:about"        平滑滚动到关于区（备用，当前界面已移除此按钮）
  *     "copy"            复制本站网址（备用，当前界面已移除此按钮）
- *   icon 可选：channel / qq / download / link / info / heart / star
+ *     "tutorial"        打开上面的教程页面（新标签页）
+ *   icon 可选：channel / qq / download / link / info / heart / star / play
  * ------------------------------------------------------------ */
 const BUTTON_GROUPS = [
   [
@@ -69,6 +73,7 @@ const BUTTON_GROUPS = [
     { label: "加入Q群", icon: "qq", action: "qqgroup" },
   ],
   [{ label: "下载链接", icon: "download", action: "go:downloads" }],
+  [{ label: "教程", icon: "play", action: "tutorial" }],
   [{ label: "打赏一下", icon: "heart", action: "reward" }],
 ];
 

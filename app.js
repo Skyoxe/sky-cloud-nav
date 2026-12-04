@@ -13,6 +13,7 @@
     info: wrap('<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>'),
     heart: wrap('<path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>'),
     star: wrap('<path d="m12 3 2.7 6.3 6.8.6-5.2 4.5 1.6 6.6-5.9-3.5-5.9 3.5 1.6-6.6L2.5 9.9l6.8-.6L12 3Z"/>'),
+    play: wrap('<rect x="2" y="4" width="20" height="16" rx="3"/><path d="m10 8 6 4-6 4V8Z"/>'),
   };
   const ARROW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M17 7H8M17 7v9"/></svg>';
 
@@ -60,6 +61,9 @@
         }
         if (btn.action === "qqgroup") {
           return `<a href="${esc(SITE.qqGroupUrl)}" target="_blank" rel="noopener noreferrer">${body}</a>`;
+        }
+        if (btn.action === "tutorial") {
+          return `<a href="${esc(SITE.tutorialUrl)}" target="_blank" rel="noopener noreferrer">${body}</a>`;
         }
         return `<button type="button" data-action="${esc(btn.action)}">${body}</button>`;
       }).join("");

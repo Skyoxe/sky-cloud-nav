@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1a1a2e">
+<meta name="description" content="Sky·光遇 · 使用教程视频">
+<title>Sky·光遇 · 教程</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<style>
+:root{
+  --bg:#1a1a2e; --text:#fff; --muted:rgba(255,255,255,.58);
+  --c1:#4a90d9; --c2:#7b68ee; --c3:#ff6b6b;
+  --glass:rgba(255,255,255,.05); --border:rgba(255,255,255,.11);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{color-scheme:dark}
+body{
+  min-height:100vh; background:var(--bg); color:var(--text);
+  font-family:"Outfit","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased;
+  padding:max(28px,env(safe-area-inset-top)) 20px max(40px,env(safe-area-inset-bottom));
+}
+body::before{
+  content:""; position:fixed; inset:0; z-index:-1; pointer-events:none;
+  background:
+    radial-gradient(ellipse 55% 40% at 12% 0%, rgba(74,144,217,.16), transparent 70%),
+    radial-gradient(ellipse 50% 40% at 88% 8%, rgba(123,104,238,.18), transparent 70%),
+    radial-gradient(ellipse 60% 40% at 50% 100%, rgba(255,107,170,.08), transparent 70%);
+}
+.wrap{max-width:980px;margin:0 auto}
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:42px;flex-wrap:wrap}
+.back{
+  display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:999px;
+  background:var(--glass);border:1px solid var(--border);color:var(--text);
+  text-decoration:none;font-size:14px;transition:background .2s,border-color .2s;
+}
+.back:hover{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.22)}
+.back svg{width:16px;height:16px}
+.count{font-size:13px;color:var(--muted)}
+.hero{text-align:center;margin-bottom:40px}
+.hero h1{
+  font-size:clamp(2.2rem,7vw,3.6rem);letter-spacing:.02em;line-height:1.15;
+  background:linear-gradient(100deg,#fff 10%,#c9c2ff 55%,#8ab6ff 95%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.hero p{margin-top:12px;color:var(--muted);font-size:clamp(.9rem,2.5vw,1.05rem)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:22px}
+.card{
+  background:var(--glass);border:1px solid var(--border);border-radius:20px;
+  overflow:hidden;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  box-shadow:0 12px 40px rgba(0,0,0,.18);
+}
+.frame{
+  position:relative;aspect-ratio:16/9;display:grid;place-items:center;
+  background:linear-gradient(135deg,rgba(74,144,217,.18),rgba(123,104,238,.2));
+}
+.frame iframe,.frame video{width:100%;height:100%;border:0;display:block;object-fit:contain}
+.frame .ph{
+  font-size:13px;letter-spacing:.08em;color:rgba(255,255,255,.62);
+  display:flex;flex-direction:column;align-items:center;gap:10px;
+}
+.frame .ph svg{width:44px;height:44px;opacity:.65}
+.meta{padding:16px 18px 20px}
+.meta h2{font-size:1.05rem;font-weight:600;line-height:1.4}
+.meta p{margin-top:6px;font-size:.88rem;color:var(--muted);line-height:1.6}
+.tip{
+  margin-top:38px;background:var(--glass);border:1px solid var(--border);
+  border-radius:16px;padding:4px 18px;
+}
+.tip summary{cursor:pointer;padding:14px 0;font-size:.95rem;color:var(--muted)}
+.tip[open] summary{border-bottom:1px solid var(--border);color:var(--text)}
+.tip-body{padding:16px 0;font-size:.88rem;line-height:1.9;color:var(--muted)}
+.tip-body code{
+  display:block;white-space:pre-wrap;word-break:break-all;margin:10px 0;
+  padding:12px 14px;border-radius:10px;background:rgba(0,0,0,.28);
+  color:#c9c2ff;font-family:ui-monospace,Consolas,monospace;font-size:.8rem;
+}
+.footer{text-align:center;margin-top:44px;font-size:.8rem;color:rgba(255,255,255,.4)}
+@media(max-width:520px){
+  body{padding-left:16px;padding-right:16px}
+  .top{margin-bottom:32px}
+  .grid{grid-template-columns:1fr;gap:16px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="top">
+    <a class="back" href="index.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+      返回首页
+    </a>
+    <span class="count" id="count"></span>
+  </div>
+
+  <div class="hero">
+    <h1>教程</h1>
+    <p>Sky·光遇 · 跟着视频一步步来</p>
+  </div>
+
+  <div class="grid" id="video-grid"></div>
+
+  <details class="tip">
+    <summary>怎么添加 / 更换教程视频？（点开看说明）</summary>
+    <div class="tip-body">
+      用记事本打开本页的 <code>tutorial.html</code>，找到文件底部的 <code>VIDEOS</code> 数组，把注释里的示例取消注释、照着改就行。每一项包含标题、简介和视频代码：<br>
+      <code>// B站视频
+{ title: "01 · 下载与安装", desc: "三分钟上手", embed: '&lt;iframe src="//player.bilibili.com/player.html?bvid=BVxxxx&amp;page=1" allowfullscreen&gt;&lt;/iframe&gt;' },
+
+// 自己上传的视频（把 mp4 放到 assets 文件夹）
+{ title: "02 · 常见问题", desc: "进不去看这里", embed: '&lt;video controls src="assets/tutorial-02.mp4"&gt;&lt;/video&gt;' },</code>
+      改完保存、上传覆盖原文件即可。视频为空时页面会显示「待更新」占位卡片。
+    </div>
+  </details>
+
+  <div class="footer">© 2026 Sky·光遇 · 资源导航</div>
+</div>
+
+<script>
+/* ============================================================
+ * 教程视频配置：以后只改这里就行（一行一个视频）
+ * 每一项：title=标题，desc=简介，embed=视频代码（B站 iframe 或本地 mp4 video）
+ * 现在是空的，页面会显示「待更新」占位卡片。
+ * ============================================================ */
+const VIDEOS = [
+  // { title: "01 · 下载与安装", desc: "三分钟上手，跟着做就行", embed: '<iframe src="//player.bilibili.com/player.html?bvid=BVxxxx&page=1" scrolling="no" border="0" frameless="1" allowfullscreen="true"></iframe>' },
+  // { title: "02 · 常见问题", desc: "进不去、闪退等问题的解决办法", embed: '<video controls playsinline src="assets/tutorial-02.mp4"></video>' },
+];
+
+(function () {
+  const grid = document.getElementById("video-grid");
+  const count = document.getElementById("count");
+  count.textContent = VIDEOS.length ? `共 ${VIDEOS.length} 个教程` : "教程整理中 · 敬请期待";
+
+  if (!VIDEOS.length) {
+    const ph = '<div class="ph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m10 8 6 4-6 4V8Z"/></svg><span>教程视频 · 待更新</span></div>';
+    grid.innerHTML = [1, 2, 3].map((n) => `
+      <article class="card">
+        <div class="frame">${ph}</div>
+        <div class="meta"><h2>教程 ${String(n).padStart(2, "0")}</h2><p>视频整理好后就会放在这里</p></div>
+      </article>`).join("");
+    return;
+  }
+
+  grid.innerHTML = VIDEOS.map((v) => `
+    <article class="card">
+      <div class="frame">${v.embed || ""}</div>
+      <div class="meta"><h2>${v.title || ""}</h2><p>${v.desc || ""}</p></div>
+    </article>`).join("");
+})();
+</script>
+</body>
+</html>
