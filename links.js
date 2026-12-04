@@ -30,7 +30,7 @@ const SITE = {
   qqGroupUrl: "https://qun.qq.com/universal-share/share?ac=1&authKey=s53HTpqHUWHwZuoRWHf%2BhS9eOIxFsiKpv%2FXh3ImLVvyh%2F0%2FcPOB9STBtEMEMGLDt&busi_data=eyJncm91cENvZGUiOiIxMTM3NjU4NDUzIiwidG9rZW4iOiJ3cDVFWTNheVF0UjRFbUg0OTJ2M3gxb0dMbWkyMFI2Q1FKdDY5L1ozWjZZaUVFVUVzUTMrYzY5UnRRamN6MWFvIiwidWluIjoiMTE0NzgxNDA4MCJ9&data=AS0adDx_l-wUJt-rmAdl1i5ywmXzJbOK9ceyHCrMFZkGhQbLYYMaQYzoYzCz3Vr-EnFuFsVYtcHzL74cn2cmTw&svctype=4&tempid=h5_group_info",
 
   // 教程按钮：点一下在新标签页打开独立的教程页面（页面里放教程视频）
-  tutorialUrl: "tutorial.html?v=20261204o",
+  tutorialUrl: "tutorial.html?v=20261204p",
 
   // 备用：频道二维码弹窗配置。当前按钮已改为直接跳链接，暂不显示；
   // 想恢复弹窗，把下面 BUTTON_GROUPS 里「加入频道」的 action 改回 "qr" 即可。
