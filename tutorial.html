@@ -152,8 +152,9 @@ button.entry[aria-expanded="true"] .ico svg{animation:jelly-float 2.2s ease-in-o
 /* 视频弹窗内的说明文字 */
 .vnote{margin:14px 0 2px;padding:12px 15px;border-radius:12px;font-size:.88rem;line-height:1.65;color:#ffd9a8;background:linear-gradient(135deg,rgba(255,180,90,.13),rgba(255,130,90,.07));border:1px solid rgba(255,190,120,.22);word-break:break-all;white-space:pre-line}
 .vnote[hidden]{display:none!important}
+.vnote-red{color:#ff6b8a;font-weight:600}
 /* 纯文字教程弹窗：隐藏视频区，说明文字放大更易读 */
-.video-card.no-video video{display:none}
+.video-card.no-video .video-list{display:none}
 .video-card.no-video .vnote{margin:2px 0 4px;padding:18px 20px;font-size:.98rem;line-height:1.9;color:#eae4ff;background:linear-gradient(135deg,rgba(123,104,238,.17),rgba(74,144,217,.1));border-color:rgba(160,150,255,.3)}
 .entry .txt{min-width:0}
 .entry .txt strong{display:block;font-size:1.15rem;font-weight:600;line-height:1.35}
@@ -165,7 +166,8 @@ button.entry[aria-expanded="true"] .ico svg{animation:jelly-float 2.2s ease-in-o
 .video-modal.open{opacity:1;visibility:visible}
 .video-card{width:min(880px,100%);background:linear-gradient(160deg,rgba(255,255,255,.08),rgba(255,255,255,.03));border:1px solid rgba(255,255,255,.16);border-radius:22px;padding:18px;box-shadow:0 30px 90px rgba(0,0,0,.55);transform:scale(.9) translateY(14px);transition:transform .38s cubic-bezier(.34,1.56,.64,1)}
 .video-modal.open .video-card{transform:scale(1) translateY(0)}
-.video-card video{display:block;width:100%;max-height:70vh;border-radius:14px;background:#000}
+.video-list{display:grid;gap:12px}
+.video-list video{display:block;width:100%;max-height:60vh;border-radius:14px;background:#000}
 .video-card .vhead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
 .video-card .vhead strong{font-size:1.05rem;font-weight:600}
 .video-close{flex:0 0 auto;width:38px;height:38px;border-radius:50%;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.08);color:#fff;cursor:pointer;display:grid;place-items:center;transition:background .2s,transform .3s cubic-bezier(.34,1.56,.64,1)}
@@ -211,7 +213,7 @@ button.entry[aria-expanded="true"] .ico svg{animation:jelly-float 2.2s ease-in-o
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
       </button>
     </div>
-    <video id="video-player" controls playsinline preload="none"></video>
+    <div class="video-list" id="video-list"></div>
     <p class="vnote" id="video-note" hidden></p>
   </div>
 </div>
@@ -246,7 +248,12 @@ const ENTRIES = [
             label: "vivo", icon: "install", sub: "",
             note: "① 你没有用vivo手机\n同官服，在框架里导入原版光遇和插件，给框架悬浮窗权限就行。\n\n② vivo手机\n使用备用框架 269，同上。\n也可以用神域框架伪装设备为非vivo手机。",
           },
-          { label: "荣耀", url: "", icon: "install", sub: "" },
+          {
+            label: "荣耀", icon: "install", sub: "",
+            videos: ["assets/rongyao-1.mp4", "assets/rongyao-2.mp4"],
+            note: "荣耀渠道服只能用插件。\n在框架中添加荣耀基础服务和荣耀应用市场，在荣耀应用市场登录荣耀账号之后打开光遇。\n\n使用备用框架 2（不用添加荣耀基础服务）。\n备用框架 6、9，框架优化去强制更新版，超级无敌框架、神曰框架需要添加荣耀基础服务。\n备用框架 9 第一次添加用不了，添加之后删除添加的，退出重新添加。\n\n",
+            noteRed: "注：该教程为华为渠道服教程，荣耀渠道服是导入荣耀基础服务和荣耀应用市场，然后先在荣耀应用市场登录荣耀账号，视频是：",
+          },
           { label: "华为", url: "", icon: "install", sub: "" },
         ],
       },
@@ -318,17 +325,18 @@ const ARROW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke
   const iconHtml = (name) => `<span class="ico" data-ico="${name}">${wrapSvg(ICONS[name] || ICONS.plugin)}</span>`;
   const escAttr = (s) => String(s).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\n/g, "&#10;");
 
-  /* 单个入口：有 url 就跳转；有 video/note 就弹窗；否则普通展示块 */
+  /* 单个入口：有 url 就跳转；有 video(s)/note 就弹窗；否则普通展示块 */
   const entryHtml = (it, i = 0) => {
     const sub = it.sub !== undefined ? it.sub : (it.url ? "点击跳转" : "链接待填");
     const text = `<span class="txt"><strong>${it.label}</strong>${sub ? `<small>${sub}</small>` : ""}</span>`;
     const body = `${iconHtml(it.icon)}${text}<span class="arrow">${ARROW}</span>`;
-    const hasNote = it.note && !it.video;
-    const cls = `entry${it.long ? " long" : ""}${it.video ? " playable" : ""}${hasNote ? " notable" : ""}`;
+    const srcs = it.videos || (it.video ? [it.video] : []);
+    const hasNote = (it.note || it.noteRed) && !srcs.length;
+    const cls = `entry${it.long ? " long" : ""}${srcs.length ? " playable" : ""}${hasNote ? " notable" : ""}`;
     let el;
-    if (it.video || hasNote) {
-      const kind = it.video ? `data-video="${escAttr(it.video)}"` : `data-note-only="1"`;
-      el = `<button class="${cls}" style="--j:${i}" type="button" ${kind} data-title="${escAttr(it.label)}" data-note="${escAttr(it.note || "")}">${body}</button>`;
+    if (srcs.length || hasNote) {
+      const kind = srcs.length ? `data-video="${escAttr(srcs.join("|"))}"` : `data-note-only="1"`;
+      el = `<button class="${cls}" style="--j:${i}" type="button" ${kind} data-title="${escAttr(it.label)}" data-note="${escAttr(it.note || "")}" data-note-red="${escAttr(it.noteRed || "")}">${body}</button>`;
     } else if (it.url) {
       el = `<a class="${cls}" style="--j:${i}" href="${it.url}" target="_blank" rel="noopener noreferrer">${body}</a>`;
     } else {
@@ -371,45 +379,62 @@ const ARROW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke
     }
   });
 
-  /* 弹窗：点带 data-video 的按钮播放视频；点 data-note-only 的按钮只看文字说明 */
+  /* 弹窗：data-video 可放多个视频（用 | 分隔），data-note-only 只看文字；noteRed 段落显示为红色 */
   const modal = document.getElementById("video-modal");
   const videoCard = modal.querySelector(".video-card");
-  const player = document.getElementById("video-player");
+  const videoList = document.getElementById("video-list");
   const videoTitle = document.getElementById("video-title");
   const videoNote = document.getElementById("video-note");
+  const clearVideos = () => {
+    videoList.querySelectorAll("video").forEach((v) => {
+      v.pause(); v.removeAttribute("src"); v.load();
+    });
+    videoList.replaceChildren();
+  };
   grid.addEventListener("click", (e) => {
     const btn = e.target.closest("[data-video], [data-note-only]");
     if (!btn) return;
     videoTitle.textContent = btn.dataset.title || "教程说明";
     const note = btn.dataset.note || "";
-    if (note) {
-      videoNote.textContent = note;
+    const red = btn.dataset.noteRed || "";
+    videoNote.textContent = "";
+    if (note || red) {
+      if (note) videoNote.appendChild(document.createTextNode(note));
+      if (red) {
+        const span = document.createElement("span");
+        span.className = "vnote-red";
+        span.textContent = red;
+        videoNote.appendChild(span);
+      }
       videoNote.hidden = false;
     } else {
-      videoNote.textContent = "";
       videoNote.hidden = true;
     }
-    if (btn.dataset.video) {
+    const srcs = (btn.dataset.video || "").split("|").filter(Boolean);
+    clearVideos();
+    if (srcs.length) {
       videoCard.classList.remove("no-video");
-      player.src = btn.dataset.video;
+      srcs.forEach((src, idx) => {
+        const v = document.createElement("video");
+        v.controls = true;
+        v.preload = idx === 0 ? "metadata" : "none";
+        v.setAttribute("playsinline", "");
+        v.src = src;
+        videoList.appendChild(v);
+      });
     } else {
       videoCard.classList.add("no-video");
-      player.removeAttribute("src");
-      player.load();
     }
     modal.classList.add("open");
     modal.setAttribute("aria-hidden", "false");
     document.body.style.overflow = "hidden";
-    if (btn.dataset.video) player.play().catch(() => {});
+    if (videoList.firstElementChild) videoList.firstElementChild.play().catch(() => {});
   });
   const closeVideo = () => {
     modal.classList.remove("open");
     modal.setAttribute("aria-hidden", "true");
     document.body.style.overflow = "";
-    player.pause();
-    player.currentTime = 0;
-    player.removeAttribute("src");
-    player.load();
+    clearVideos();
     videoCard.classList.remove("no-video");
     videoNote.hidden = true;
     videoNote.textContent = "";
