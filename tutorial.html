@@ -92,7 +92,10 @@ a.entry:hover,button.entry:hover{
   background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.26);
   box-shadow:0 18px 46px rgba(0,0,0,.26),0 0 0 1px rgba(160,150,255,.12);
 }
-a.entry:active,button.entry:active{animation:jelly-press .46s ease-out!important}
+/* 点过的按钮固定为最终状态：避免 :active 的动画名切换把入场动画重播成「消失又弹回来」 */
+.entry.tapped{animation:none!important}
+/* 按压反馈改用 transform 过渡，不再用 animation 覆盖入场动画 */
+a.entry:active,button.entry:active{transform:scale(.97);transition-duration:.08s}
 button.entry{font:inherit;color:inherit;text-align:left;width:100%;cursor:pointer}
 .entry.playable .txt strong::after{content:"▶ 视频";display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;font-size:.66rem;font-weight:600;vertical-align:middle;color:#9be7ff;background:rgba(90,180,255,.18);border:1px solid rgba(130,210,255,.35)}
 .group{display:flex;flex-direction:column;gap:10px;min-width:0;animation:jelly-in .78s cubic-bezier(.22,.9,.3,1.2) backwards;animation-delay:calc(var(--j,0) * 85ms)}
@@ -333,6 +336,9 @@ const ARROW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke
 
   /* 手风琴：同一层级内点一个展开、同级其他自动收起；不影响其他层级 */
   grid.addEventListener("click", (e) => {
+    /* 点过的入口锁定为最终状态，杜绝入场动画重播导致的闪烁消失 */
+    const tappedEl = e.target.closest(".entry");
+    if (tappedEl) tappedEl.classList.add("tapped");
     const btn = e.target.closest("[data-toggle]");
     if (!btn) return;
     const willOpen = btn.getAttribute("aria-expanded") !== "true";
