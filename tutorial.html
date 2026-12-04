@@ -99,11 +99,14 @@ button.entry{font:inherit;color:inherit;text-align:left;width:100%;cursor:pointe
 .group > .entry{animation:none}
 .children{display:grid;gap:10px;padding-left:26px}
 .children[hidden]{display:none!important}
+/* 嵌套的第三层：缩进 + 左侧竖线，体现层级 */
+.children .children{padding-left:16px;margin-top:2px;border-left:2px solid rgba(201,163,255,.25)}
 .children .entry{
   min-height:74px;padding:14px 18px;
   animation:jelly-pop .55s cubic-bezier(.34,1.56,.64,1) backwards;
   animation-delay:calc(var(--j,0) * 90ms + 90ms);
 }
+.children .children .entry{min-height:64px;padding:11px 14px;background:rgba(255,255,255,.035)}
 .children .ico{flex-basis:44px;height:44px;border-radius:13px}
 .children .ico svg{width:22px;height:22px}
 .children .txt strong{font-size:1rem}
@@ -227,7 +230,13 @@ const ENTRIES = [
     label: "渠道服", icon: "branch",
     children: [
       { label: "插件", url: "", icon: "puzzle", sub: "" },
-      { label: "直装", url: "", icon: "download", sub: "" },
+      {
+        label: "直装", icon: "download", sub: "",
+        children: [
+          { label: "荣耀和华为", url: "", icon: "install", sub: "" },
+          { label: "哔哩哔哩九游应用宝vivo", url: "", icon: "list", sub: "" },
+        ],
+      },
     ],
   },
   {
@@ -299,10 +308,10 @@ const ARROW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke
     return el;
   };
 
-  grid.innerHTML = ENTRIES.map((it, i) => {
-    /* 带 children 的入口（官服）：点一下展开/收起下面两个子按钮 */
+  /* 递归渲染：任意层级的 children 都变成可点击展开的按钮 */
+  const renderNode = (it, i = 0) => {
     if (it.children) {
-      const kids = it.children.map(entryHtml).join("");
+      const kids = it.children.map((c, ci) => renderNode(c, ci)).join("");
       return `<div class="group" style="--j:${i}">
         <button class="entry" type="button" aria-expanded="false" data-toggle>
           ${iconHtml(it.icon)}<span class="txt"><strong>${it.label}</strong></span><span class="arrow">${ARROW}</span>
@@ -311,19 +320,19 @@ const ARROW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke
       </div>`;
     }
     return entryHtml(it, i);
-  }).join("");
+  };
+  grid.innerHTML = ENTRIES.map(renderNode).join("");
 
-  /* 手风琴：点一个展开，其他已展开的自动收起（同时只开一个，省空间） */
+  /* 手风琴：同一层级内点一个展开、同级其他自动收起；不影响其他层级 */
   grid.addEventListener("click", (e) => {
     const btn = e.target.closest("[data-toggle]");
     if (!btn) return;
     const willOpen = btn.getAttribute("aria-expanded") !== "true";
-    /* 先收起全部 */
-    grid.querySelectorAll("[data-toggle]").forEach((b) => {
+    const scope = btn.parentElement.parentElement; // 本层级容器（.grid 或上层 .children）
+    scope.querySelectorAll(":scope > .group > [data-toggle]").forEach((b) => {
       b.setAttribute("aria-expanded", "false");
       b.nextElementSibling.hidden = true;
     });
-    /* 再展开当前点中的（若原本已展开则是收起，保持关闭） */
     if (willOpen) {
       btn.setAttribute("aria-expanded", "true");
       btn.nextElementSibling.hidden = false;
