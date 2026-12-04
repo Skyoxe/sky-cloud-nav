@@ -123,6 +123,16 @@
   }
 
   enterBtn.addEventListener("click", enterMain);
+
+  /* 从教程页「返回首页」等入口带 ?enter=1：跳过流体云首屏，直接显示主屏。
+     先隐藏 intro、关掉过渡再进，避免回程还播一遍 0.9s 的开场动画 */
+  if (new URLSearchParams(location.search).has("enter")) {
+    intro.style.display = "none";
+    main.style.transition = "none";
+    enterMain();
+    void main.offsetHeight; /* 强制重排 */
+    main.style.transition = "";
+  }
   document.addEventListener("keydown", (e) => {
     if (!entered && (e.key === "Enter" || e.key === " ") && e.target !== enterBtn) {
       e.preventDefault();

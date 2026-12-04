@@ -75,10 +75,10 @@ body::before{
   -webkit-background-clip:text;background-clip:text;color:transparent;
 }
 .hero p{margin-top:12px;color:var(--muted);font-size:clamp(.9rem,2.5vw,1.05rem)}
-.grid{display:grid;grid-template-columns:1fr;gap:16px;max-width:560px;margin:0 auto}
+.grid{display:grid;grid-template-columns:1fr;gap:12px;max-width:480px;margin:0 auto}
 .entry{
-  display:flex;align-items:center;gap:16px;min-height:110px;padding:22px;
-  border-radius:20px;text-decoration:none;color:var(--text);
+  display:flex;align-items:center;gap:14px;min-height:78px;padding:14px 18px;
+  border-radius:16px;text-decoration:none;color:var(--text);
   background:var(--glass);border:1px solid var(--border);
   backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
   box-shadow:0 12px 40px rgba(0,0,0,.18);
@@ -100,19 +100,18 @@ button.entry{font:inherit;color:inherit;text-align:left;width:100%;cursor:pointe
 .entry.playable .txt strong::after{content:"▶ 视频";display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;font-size:.66rem;font-weight:600;vertical-align:middle;color:#9be7ff;background:rgba(90,180,255,.18);border:1px solid rgba(130,210,255,.35)}
 .group{display:flex;flex-direction:column;gap:10px;min-width:0;animation:jelly-in .78s cubic-bezier(.22,.9,.3,1.2) backwards;animation-delay:calc(var(--j,0) * 85ms)}
 .group > .entry{animation:none}
-.children{display:grid;gap:10px;padding-left:26px}
+.children{display:grid;gap:10px;padding-left:20px}
 .children[hidden]{display:none!important}
 /* 嵌套的第三层：缩进 + 左侧竖线，体现层级 */
-.children .children{padding-left:16px;margin-top:2px;border-left:2px solid rgba(201,163,255,.25)}
+.children .children{padding-left:14px;margin-top:2px;border-left:2px solid rgba(201,163,255,.25)}
 .children .entry{
-  min-height:74px;padding:14px 18px;
+  min-height:56px;padding:10px 14px;
   animation:jelly-pop .55s cubic-bezier(.34,1.56,.64,1) backwards;
   animation-delay:calc(var(--j,0) * 90ms + 90ms);
 }
-.children .children .entry{min-height:64px;padding:11px 14px;background:rgba(255,255,255,.035)}
-.children .ico{flex-basis:44px;height:44px;border-radius:13px}
-.children .ico svg{width:22px;height:22px}
-.children .txt strong{font-size:1rem}
+.children .children .entry{min-height:50px;padding:9px 12px;background:rgba(255,255,255,.035)}
+.children .ico{flex-basis:36px;height:36px;border-radius:10px}
+.children .txt strong{font-size:.92rem}
 .children .arrow{opacity:.4}
 .entry .arrow{transition:transform .42s cubic-bezier(.34,1.56,.64,1)}
 button.entry[aria-expanded="true"] .arrow{transform:rotate(90deg)}
@@ -122,14 +121,14 @@ button.entry[aria-expanded="true"] .ico svg{animation:jelly-float 2.2s ease-in-o
   button.entry[aria-expanded="true"] .ico svg{animation:none}
 }
 .entry .ico{
-  flex:0 0 56px;height:56px;border-radius:16px;display:grid;place-items:center;
+  flex:0 0 44px;height:44px;border-radius:12px;display:grid;place-items:center;
   background:linear-gradient(140deg,rgba(74,144,217,.3),rgba(123,104,238,.28));
   border:1px solid rgba(255,255,255,.14);
   transition:transform .42s cubic-bezier(.34,1.56,.64,1),box-shadow .3s;
 }
 .entry:hover .ico{transform:scale(1.1) rotate(-6deg);box-shadow:0 8px 22px rgba(120,120,255,.22)}
-.entry .ico svg{width:27px;height:27px;color:var(--ic,#fff);animation:jelly-wobble 4.2s ease-in-out infinite;animation-delay:calc(var(--j,0) * .45s)}
-.children .ico svg{width:22px;height:22px;animation-delay:calc(var(--j,0) * .45s + .2s)}
+.entry .ico svg{width:22px;height:22px;color:var(--ic,#fff);animation:jelly-wobble 4.2s ease-in-out infinite;animation-delay:calc(var(--j,0) * .45s)}
+.children .ico svg{width:18px;height:18px;animation-delay:calc(var(--j,0) * .45s + .2s)}
 /* 每个图标一种主题色：描边 + 同色系鲜艳背景 */
 .ico[data-ico="crown"]{--ic:#ffd166;background:linear-gradient(140deg,rgba(255,196,80,.42),rgba(255,120,90,.3));border-color:rgba(255,205,110,.42);box-shadow:inset 0 1px 0 rgba(255,235,180,.3),0 6px 20px rgba(255,170,70,.2)}
 .ico[data-ico="branch"]{--ic:#c9a3ff;background:linear-gradient(140deg,rgba(180,120,255,.42),rgba(130,100,240,.3));border-color:rgba(200,160,255,.42);box-shadow:inset 0 1px 0 rgba(230,210,255,.3),0 6px 20px rgba(160,110,255,.2)}
@@ -146,9 +145,9 @@ button.entry[aria-expanded="true"] .ico svg{animation:jelly-float 2.2s ease-in-o
 .ico[data-ico="list"]{--ic:#8ef0dc;background:linear-gradient(140deg,rgba(80,230,200,.45),rgba(90,150,255,.3));border-color:rgba(140,240,220,.42)}
 /* 长文字子按钮：允许换行、缩小字号、图标对齐顶部 */
 .children .entry.long{align-items:flex-start}
-.children .entry.long .ico{flex-basis:40px;height:40px;margin-top:2px}
-.children .entry.long .ico svg{width:20px;height:20px}
-.children .entry.long .txt strong{font-size:.9rem;line-height:1.45;word-break:break-all}
+.children .entry.long .ico{flex-basis:34px;height:34px;margin-top:2px}
+.children .entry.long .ico svg{width:17px;height:17px}
+.children .entry.long .txt strong{font-size:.85rem;line-height:1.45;word-break:break-all}
 /* 视频弹窗内的说明文字 */
 .vnote{margin:14px 0 2px;padding:12px 15px;border-radius:12px;font-size:.88rem;line-height:1.65;color:#ffd9a8;background:linear-gradient(135deg,rgba(255,180,90,.13),rgba(255,130,90,.07));border:1px solid rgba(255,190,120,.22);word-break:break-all;white-space:pre-line}
 .vnote[hidden]{display:none!important}
@@ -161,7 +160,7 @@ button.entry[aria-expanded="true"] .ico svg{animation:jelly-float 2.2s ease-in-o
 .entry .txt strong{display:block;font-size:1.15rem;font-weight:600;line-height:1.35}
 .entry .txt small{display:block;margin-top:5px;font-size:.8rem;color:var(--muted)}
 .entry .arrow{margin-left:auto;flex:0 0 auto;opacity:.55}
-.entry .arrow svg{width:20px;height:20px}
+.entry .arrow svg{width:17px;height:17px}
 /* ===== 视频弹窗 ===== */
 .video-modal{position:fixed;inset:0;z-index:50;display:flex;align-items:flex-start;justify-content:center;padding:20px;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;background:rgba(8,8,20,.82);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);opacity:0;visibility:hidden;transition:opacity .28s,visibility .28s}
 .video-modal.open{opacity:1;visibility:visible}
@@ -182,10 +181,10 @@ button.entry[aria-expanded="true"] .ico svg{animation:jelly-float 2.2s ease-in-o
   .video-card .vhead strong{font-size:.95rem}
   .video-close{width:34px;height:34px}
   body{padding-left:16px;padding-right:16px}
-  .grid{gap:14px}
-  .entry{min-height:88px;padding:18px}
-  .entry .ico{flex-basis:48px;height:48px}
-  .entry .txt strong{font-size:1.05rem}
+  .grid{gap:12px}
+  .entry{min-height:64px;padding:12px 14px}
+  .entry .ico{flex-basis:40px;height:40px}
+  .entry .txt strong{font-size:.95rem}
 }
 </style>
 </head>
@@ -193,7 +192,7 @@ button.entry[aria-expanded="true"] .ico svg{animation:jelly-float 2.2s ease-in-o
 <div class="wrap" data-page-node-id="C1Sfv7qhaMtYGDhnmq7nUz">
 
   <div class="top" data-page-node-id="UTZtm8UEPA95tbJuDUGMpR">
-    <a class="back" href="index.html" data-page-node-id="kpjjyfTBmSEl6rFORufMcO">
+    <a class="back" href="index.html?enter=1" data-page-node-id="kpjjyfTBmSEl6rFORufMcO">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-page-node-id="xbdu7Tcsclwx1MhDIFuKLb"><path d="M19 12H5M12 19l-7-7 7-7" data-page-node-id="OZrlFL2IgDO2acIXE58HOm"/></svg>
       返回首页
     </a>
