@@ -124,19 +124,30 @@
     avatarMusic.setAttribute("aria-pressed", playing ? "true" : "false");
   }
 
-  /* 生成头像周围的一圈波浪光条：角度均分 + 错峰延迟形成起伏 */
-  const waveRing = document.getElementById("waveRing");
-  if (waveRing) {
-    const N = 12;
-    let bars = "";
-    for (let i = 0; i < N; i += 1) {
-      const angle = (360 / N) * i;
-      /* 相邻光条延迟交错，形成波浪传递感 */
-      const delay = (i % 2 === 0 ? i : N - i) * 0.055;
-      bars += `<span class="wave-bar" style="--a:${angle}deg;--d:${delay}s"></span>`;
-    }
-    waveRing.innerHTML = bars;
-  }
+  /* 生成头像周围的闭合波浪曲线：极坐标 r = R + A·sin(k·θ + φ) */
+  (function buildWaves() {
+    const paths = document.querySelectorAll(".wave-path");
+    if (!paths.length) return;
+    const cx = 110, cy = 110, steps = 180;
+    /* 每条波浪：基准半径、起伏幅度、波峰数、相位 */
+    const cfg = [
+      { R: 92, A: 7, k: 6, p: 0 },
+      { R: 98, A: 6, k: 8, p: 1.1 },
+      { R: 104, A: 5, k: 10, p: 2.3 },
+    ];
+    paths.forEach((path, idx) => {
+      const c = cfg[idx] || cfg[0];
+      let d = "";
+      for (let i = 0; i <= steps; i += 1) {
+        const t = (i / steps) * Math.PI * 2;
+        const r = c.R + c.A * Math.sin(c.k * t + c.p);
+        const x = cx + r * Math.cos(t);
+        const y = cy + r * Math.sin(t);
+        d += (i === 0 ? "M" : "L") + x.toFixed(2) + " " + y.toFixed(2);
+      }
+      path.setAttribute("d", d + "Z");
+    });
+  })();
 
   function playBgm() {
     if (!bgm) return;
