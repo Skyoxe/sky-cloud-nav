@@ -124,6 +124,20 @@
     avatarMusic.setAttribute("aria-pressed", playing ? "true" : "false");
   }
 
+  /* 生成头像周围的一圈波浪光条：角度均分 + 错峰延迟形成起伏 */
+  const waveRing = document.getElementById("waveRing");
+  if (waveRing) {
+    const N = 12;
+    let bars = "";
+    for (let i = 0; i < N; i += 1) {
+      const angle = (360 / N) * i;
+      /* 相邻光条延迟交错，形成波浪传递感 */
+      const delay = (i % 2 === 0 ? i : N - i) * 0.055;
+      bars += `<span class="wave-bar" style="--a:${angle}deg;--d:${delay}s"></span>`;
+    }
+    waveRing.innerHTML = bars;
+  }
+
   function playBgm() {
     if (!bgm) return;
     const p = bgm.play();
