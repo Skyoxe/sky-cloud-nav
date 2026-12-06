@@ -296,8 +296,9 @@
   const ctx = flow.getContext("2d", { alpha: true });
   const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const small = matchMedia("(max-width: 768px)").matches;
-  const dprCap = small ? 1.5 : 2;
-  const MAX_SPARKS = small ? 45 : 110;
+  /* 流畅优化：手机端降低画布分辨率与粒子上限，首屏滑动更跟手 */
+  const dprCap = small ? 1 : 2;
+  const MAX_SPARKS = small ? 24 : 110;
 
   /* 预渲染软光斑，避免每帧创建渐变 */
   function makeSprite([r, g, b]) {
@@ -333,7 +334,7 @@
 
   function initOrbs() {
     orbs.length = 0;
-    const count = small ? 6 : 9;
+    const count = small ? 4 : 9;
     for (let i = 0; i < count; i += 1) {
       orbs.push({
         bx: .08 + Math.random() * .84,
@@ -374,9 +375,17 @@
     addSparks(e.clientX, e.clientY);
   }
 
+  let lastFrame = 0;
   function draw(now) {
+    /* 手机端限帧到 ~30fps，避免每帧全屏合成抢占主线程 */
+    if (small && now - lastFrame < 32) {
+      frameId = requestAnimationFrame(draw);
+      return;
+    }
+    lastFrame = now;
     ctx.clearRect(0, 0, W, H);
-    ctx.globalCompositeOperation = "lighter";
+    /* lighter 混合模式在移动端合成开销高，改普通叠加 */
+    ctx.globalCompositeOperation = small ? "source-over" : "lighter";
 
     for (const orb of orbs) {
       const x = orb.bx * W + Math.sin(now * orb.speed + orb.phase) * orb.ampX;
