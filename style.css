@@ -980,41 +980,43 @@ body { -webkit-text-size-adjust: 100%; }
 /* hover 缩放让位给旋转，避免 transform 互相打架 */
 .card:hover .card-avatar { transform: none; }
 
-/* 头像周围一圈跳动波浪：12 根光条围绕头像，播放时错峰起伏 */
+/* 头像周围一圈流动波浪：三条 SVG 波浪曲线绕圈旋转 + 起伏 */
 .wave-ring {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  z-index: 2;
-}
-.wave-bar {
-  --rr: 80px;
   position: absolute;
   left: 50%;
   top: 50%;
-  width: 4px;
-  height: 20px;
-  margin-left: -2px;
-  margin-top: -10px;
-  border-radius: 4px;
-  background: linear-gradient(180deg, #b9a6ff, #7B68EE 55%, rgba(123, 104, 238, .15));
-  box-shadow: 0 0 10px rgba(169, 140, 255, .75);
-  /* 先移到头像边缘，再绕中心旋转到各自角度 */
-  transform: rotate(var(--a)) translateY(calc(var(--rr) * -1)) scaleY(.45);
-  transform-origin: 50% 50%;
-  will-change: transform;
+  width: 224px;
+  height: 224px;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  z-index: 2;
 }
-.avatar-music:not(.is-paused) .wave-bar {
-  animation: wave-bounce .9s ease-in-out infinite;
-  animation-delay: var(--d);
+.wave-svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.wave-path {
+  fill: none;
+  stroke: url(#waveGrad);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  transform-origin: 110px 110px;
+  filter: drop-shadow(0 0 5px rgba(169, 140, 255, .6));
 }
-.avatar-music.is-paused .wave-bar { opacity: .5; }
-@keyframes wave-bounce {
-  0%, 100% { transform: rotate(var(--a)) translateY(calc(var(--rr) * -1)) scaleY(.4); }
-  50%      { transform: rotate(var(--a)) translateY(calc(var(--rr) * -1)) scaleY(1.35); }
-}
+.wave-1 { stroke-width: 2.6; opacity: .95; }
+.wave-2 { stroke-width: 2; opacity: .7; }
+.wave-3 { stroke-width: 1.6; opacity: .5; }
+
+/* 播放：波浪绕圈旋转并做呼吸起伏；暂停：定格 */
+.avatar-music:not(.is-paused) .wave-1 { animation: wave-spin-a 7s linear infinite, wave-breathe-a 2.6s ease-in-out infinite; }
+.avatar-music:not(.is-paused) .wave-2 { animation: wave-spin-b 9s linear infinite, wave-breathe-b 3.1s ease-in-out infinite; }
+.avatar-music:not(.is-paused) .wave-3 { animation: wave-spin-a 11s linear infinite reverse, wave-breathe-a 3.6s ease-in-out infinite; }
+.avatar-music.is-paused .wave-path { opacity: .35; }
+
+@keyframes wave-spin-a { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+@keyframes wave-spin-b { from { transform: rotate(360deg); } to { transform: rotate(0deg); } }
+/* 用 scale 的轻微呼吸让波浪看起来在起伏 */
+@keyframes wave-breathe-a { 0%, 100% { stroke-width: 2.4; } 50% { stroke-width: 3.6; } }
+@keyframes wave-breathe-b { 0%, 100% { stroke-width: 1.8; } 50% { stroke-width: 3; } }
 
 @media (max-width: 768px) {
   .avatar-music .card-avatar { width: 108px; height: 108px; }
-  .wave-bar { --rr: 66px; width: 3px; height: 16px; margin-left: -1.5px; margin-top: -8px; }
+  .wave-ring { width: 196px; height: 196px; }
 }
