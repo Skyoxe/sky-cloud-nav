@@ -52,20 +52,21 @@
     document.querySelector('meta[name="description"]').setAttribute("content", `${SITE.cardTitle}：${SITE.introSub}`);
 
     $("card-links").innerHTML = BUTTON_GROUPS.map((group) => {
-      const items = group.map((btn) => {
+      const items = group.map((btn, bi) => {
         const body = `${ICONS[btn.icon] || ICONS.info}<span>${esc(btn.label)}</span>`;
+        const jVar = `--j:${bi};`;
         /* action=channel / qqgroup 直接渲染成链接：点一下就跳转，不再弹二维码。
            用 <a> 而不是 window.open，避免浏览器拦截，也方便长按复制链接 */
         if (btn.action === "channel") {
-          return `<a href="${esc(SITE.channelUrl)}" target="_blank" rel="noopener noreferrer">${body}</a>`;
+          return `<a href="${esc(SITE.channelUrl)}" style="${jVar}" target="_blank" rel="noopener noreferrer">${body}</a>`;
         }
         if (btn.action === "qqgroup") {
-          return `<a href="${esc(SITE.qqGroupUrl)}" target="_blank" rel="noopener noreferrer">${body}</a>`;
+          return `<a href="${esc(SITE.qqGroupUrl)}" style="${jVar}" target="_blank" rel="noopener noreferrer">${body}</a>`;
         }
         if (btn.action === "tutorial") {
-          return `<a href="${esc(SITE.tutorialUrl)}" target="_blank" rel="noopener noreferrer">${body}</a>`;
+          return `<a href="${esc(SITE.tutorialUrl)}" style="${jVar}" target="_blank" rel="noopener noreferrer">${body}</a>`;
         }
-        return `<button type="button" data-action="${esc(btn.action)}">${body}</button>`;
+        return `<button type="button" style="${jVar}" data-action="${esc(btn.action)}">${body}</button>`;
       }).join("");
       return `<li class="${group.length > 1 ? "row-pair" : ""}">${items}</li>`;
     }).join("");
@@ -261,6 +262,15 @@
   modal.querySelector(".qr-backdrop").addEventListener("click", closeQr);
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape" && !modal.hidden) closeQr();
+  });
+
+  /* Q弹按压反馈：点过的按钮锁定入场动画，避免重播闪烁 */
+  document.addEventListener("click", (e) => {
+    const el = e.target.closest(".card-links a, .card-links button, .download-card, .enter, .qr-close");
+    if (!el) return;
+    el.classList.add("tapped");
+    el.classList.add("is-pressed");
+    setTimeout(() => el.classList.remove("is-pressed"), 420);
   });
 
   /* 统一事件委托 */
