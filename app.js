@@ -110,6 +110,36 @@
   const bg = document.getElementById("background");
   let entered = false;
 
+  /* ============================================================
+   * 三·补充：头像背景音乐（进入主屏自动播放 / 点头像暂停继续）
+   * ============================================================ */
+  const bgm = document.getElementById("bgm");
+  const avatarMusic = document.getElementById("avatarMusic");
+  let musicStarted = false;
+  let userPaused = false;
+
+  function syncMusicUI(playing) {
+    if (!avatarMusic) return;
+    avatarMusic.classList.toggle("is-paused", !playing);
+    avatarMusic.setAttribute("aria-pressed", playing ? "true" : "false");
+  }
+
+  function playBgm() {
+    if (!bgm) return;
+    const p = bgm.play();
+    if (p && typeof p.catch === "function") {
+      p.then(() => syncMusicUI(true)).catch(() => syncMusicUI(false));
+    } else {
+      syncMusicUI(true);
+    }
+  }
+
+  function pauseBgm() {
+    if (!bgm) return;
+    bgm.pause();
+    syncMusicUI(false);
+  }
+
   function enterMain() {
     if (entered) return;
     entered = true;
@@ -121,7 +151,26 @@
     if (window.__fluidStop) window.__fluidStop();
     stopFlow();
     setTimeout(() => { intro.style.display = "none"; }, 950);
+    /* 进入主屏即播放音乐：此处由用户点击触发，符合浏览器自动播放策略 */
+    musicStarted = true;
+    playBgm();
   }
+
+  /* 点头像切换播放/暂停 */
+  if (avatarMusic) {
+    avatarMusic.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (!bgm) return;
+      if (bgm.paused) { userPaused = false; playBgm(); }
+      else { userPaused = true; pauseBgm(); }
+    });
+  }
+  /* 页面切到后台时暂停，回到前台仅在未被用户主动暂停时恢复 */
+  document.addEventListener("visibilitychange", () => {
+    if (!bgm || !musicStarted) return;
+    if (document.hidden) { pauseBgm(); }
+    else if (!userPaused) { playBgm(); }
+  });
 
   enterBtn.addEventListener("click", enterMain);
 
