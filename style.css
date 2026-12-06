@@ -980,33 +980,41 @@ body { -webkit-text-size-adjust: 100%; }
 /* hover 缩放让位给旋转，避免 transform 互相打架 */
 .card:hover .card-avatar { transform: none; }
 
-.music-badge {
+/* 头像周围一圈跳动波浪：12 根光条围绕头像，播放时错峰起伏 */
+.wave-ring {
   position: absolute;
-  right: 2px;
-  bottom: 2px;
-  width: 34px;
-  height: 34px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 50%;
-  background: linear-gradient(145deg, #7B68EE, #4a3bb8);
-  border: 2px solid rgba(255, 255, 255, .88);
-  color: #fff;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, .42);
-  line-height: 1;
+  inset: 0;
   pointer-events: none;
+  z-index: 2;
 }
-.music-badge svg { width: 16px; height: 16px; }
-/* 播放中：音符轻跳；暂停：静止并降透明度 */
-.avatar-music:not(.is-paused) .music-badge svg { animation: music-note 1s ease-in-out infinite; }
-.avatar-music.is-paused .music-badge { opacity: .55; }
-@keyframes music-note {
-  0%, 100% { transform: translateY(0) rotate(0); }
-  50%      { transform: translateY(-2px) rotate(9deg); }
+.wave-bar {
+  --rr: 80px;
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 4px;
+  height: 20px;
+  margin-left: -2px;
+  margin-top: -10px;
+  border-radius: 4px;
+  background: linear-gradient(180deg, #b9a6ff, #7B68EE 55%, rgba(123, 104, 238, .15));
+  box-shadow: 0 0 10px rgba(169, 140, 255, .75);
+  /* 先移到头像边缘，再绕中心旋转到各自角度 */
+  transform: rotate(var(--a)) translateY(calc(var(--rr) * -1)) scaleY(.45);
+  transform-origin: 50% 50%;
+  will-change: transform;
 }
+.avatar-music:not(.is-paused) .wave-bar {
+  animation: wave-bounce .9s ease-in-out infinite;
+  animation-delay: var(--d);
+}
+.avatar-music.is-paused .wave-bar { opacity: .5; }
+@keyframes wave-bounce {
+  0%, 100% { transform: rotate(var(--a)) translateY(calc(var(--rr) * -1)) scaleY(.4); }
+  50%      { transform: rotate(var(--a)) translateY(calc(var(--rr) * -1)) scaleY(1.35); }
+}
+
 @media (max-width: 768px) {
   .avatar-music .card-avatar { width: 108px; height: 108px; }
-  .music-badge { width: 30px; height: 30px; }
-  .music-badge svg { width: 14px; height: 14px; }
+  .wave-bar { --rr: 66px; width: 3px; height: 16px; margin-left: -1.5px; margin-top: -8px; }
 }
