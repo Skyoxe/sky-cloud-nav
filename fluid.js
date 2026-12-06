@@ -99,10 +99,12 @@ try {
 }
 
 if (isMobile()) {
-	config.DYE_RESOLUTION = 512;
+	/* 流畅优化：进一步降低模拟/染料分辨率与迭代次数，手机滑动更跟手 */
+	config.DYE_RESOLUTION = 384;
+	config.SIM_RESOLUTION = 96;
 	config.SUNRAYS = false;              /* 小屏几乎看不出光射线，省一轮全屏渲染 */
-	config.BLOOM_ITERATIONS = 6;
-	config.PRESSURE_ITERATIONS = 16;
+	config.BLOOM_ITERATIONS = 4;
+	config.PRESSURE_ITERATIONS = 12;
 }
 if (!ext.supportLinearFiltering) {
 	config.DYE_RESOLUTION = 512;
@@ -1452,7 +1454,7 @@ function getTextureScale(texture, width, height) {
 function scaleByPixelRatio(input) {
 	/* 手机 DPR 常为 3，不设上限会把画布撑到 1170x2532，每帧全屏 blit 极耗 GPU。
 	   手机封顶 1.5、桌面封顶 2；指针坐标也走这里，缩放保持一致 */
-	const cap = isMobile() ? 1.5 : 2;
+	const cap = isMobile() ? 1.25 : 2;
 	let pixelRatio = Math.min(window.devicePixelRatio || 1, cap);
 	return Math.floor(input * pixelRatio);
 }
