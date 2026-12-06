@@ -9,7 +9,7 @@
   <meta property="og:description" content="与光相遇 · 资源直达。">
   <title>Sky·光遇 · 网盘导航</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="style.css?v=20261207s">
+  <link rel="stylesheet" href="style.css?v=20261207t">
 </head>
 <body>
 
@@ -40,10 +40,23 @@
       <div class="card" id="card">
         <div class="card-inner">
           <button class="avatar-music is-paused" id="avatarMusic" type="button" aria-label="播放或暂停音乐" aria-pressed="false" title="点头像播放/暂停音乐">
-            <span class="wave-ring" id="waveRing" aria-hidden="true"></span>
+            <span class="wave-ring" id="waveRing" aria-hidden="true">
+              <svg class="wave-svg" viewBox="0 0 220 220" preserveAspectRatio="xMidYMid meet">
+                <defs>
+                  <linearGradient id="waveGrad" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0" stop-color="#c9b6ff"/>
+                    <stop offset="0.5" stop-color="#7B68EE"/>
+                    <stop offset="1" stop-color="#34d1e8"/>
+                  </linearGradient>
+                </defs>
+                <path class="wave-path wave-1"/>
+                <path class="wave-path wave-2"/>
+                <path class="wave-path wave-3"/>
+              </svg>
+            </span>
             <img class="card-avatar" src="assets/avatar.png" alt="Sky·光遇 头像">
           </button>
-          <audio id="bgm" src="assets/bgm.m4a?v=20261207s" loop preload="auto" playsinline></audio>
+          <audio id="bgm" src="assets/bgm.m4a?v=20261207t" loop preload="auto" playsinline></audio>
           <h1 id="card-title">Sky·光遇</h1>
           <p class="card-slogan" id="card-slogan"></p>
           <ul class="card-links" id="card-links"></ul>
@@ -85,8 +98,8 @@
     </footer>
   </section>
 
-  <script src="links.js?v=20261207s"></script>
-  <script src="fluid.js?v=20261207s"></script>
-  <script src="app.js?v=20261207s"></script>
+  <script src="links.js?v=20261207t"></script>
+  <script src="fluid.js?v=20261207t"></script>
+  <script src="app.js?v=20261207t"></script>
 </body>
 </html>
