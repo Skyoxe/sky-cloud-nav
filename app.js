@@ -111,36 +111,52 @@
   let entered = false;
 
   /* ============================================================
-   * 三·补充：头像背景音乐（进入主屏自动播放 / 点头像暂停继续）
+   * 三·补充：背景音乐由 music.js 统一接管（跨页面持续播放）
    * ============================================================ */
-  const bgm = document.getElementById("bgm");
-  const avatarMusic = document.getElementById("avatarMusic");
-  let musicStarted = false;
-  let userPaused = false;
-
-  function syncMusicUI(playing) {
-    if (!avatarMusic) return;
-    avatarMusic.classList.toggle("is-paused", !playing);
-    avatarMusic.setAttribute("aria-pressed", playing ? "true" : "false");
+  function playOnEnter() {
+    try { if (window.SkyMusic) window.SkyMusic.host(true); } catch (_) {}
   }
 
-  /* 生成头像周围的闭合波浪曲线：极坐标 r = R + A·sin(k·θ + φ) */
+  /* 生成头像周围一圈「音频波形」：平缓基线 + 高低不一的尖峰，紧贴头像。
+     每个尖峰用窄高斯脉冲模拟参考图里的声波尖刺，绕成一圈闭合曲线。 */
   (function buildWaves() {
     const paths = document.querySelectorAll(".wave-path");
     if (!paths.length) return;
-    const cx = 110, cy = 110, steps = 180;
-    /* 每条波浪：基准半径、起伏幅度、波峰数、相位 */
+    const cx = 110, cy = 110, steps = 360;
+    /* 基线半径贴近头像（头像半径 viewBox≈63），尖峰向外伸出形成声波。
+       每条环：基线R、尖峰数n、尖峰最大高度amp、随机种子 */
     const cfg = [
-      { R: 92, A: 7, k: 6, p: 0 },
-      { R: 98, A: 6, k: 8, p: 1.1 },
-      { R: 104, A: 5, k: 10, p: 2.3 },
+      { R: 67, n: 6, amp: 30, seed: 11 },
+      { R: 69, n: 9, amp: 20, seed: 23 },
+      { R: 66, n: 4, amp: 34, seed: 37 },
     ];
+    function rand(seed) {
+      let s = seed >>> 0;
+      return function () { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
+    }
     paths.forEach((path, idx) => {
       const c = cfg[idx] || cfg[0];
+      const rnd = rand(c.seed);
+      const peaks = [];
+      /* 均匀分布尖峰角度并抖动，高度/宽度各不相同，像真实音频波形 */
+      for (let i = 0; i < c.n; i += 1) {
+        peaks.push({
+          a: (i / c.n) * Math.PI * 2 + (rnd() - 0.5) * 0.55,
+          w: 0.028 + rnd() * 0.045,
+          h: c.amp * (0.35 + rnd() * 0.65),
+        });
+      }
       let d = "";
       for (let i = 0; i <= steps; i += 1) {
         const t = (i / steps) * Math.PI * 2;
-        const r = c.R + c.A * Math.sin(c.k * t + c.p);
+        let bump = 0;
+        for (let k = 0; k < peaks.length; k += 1) {
+          const p = peaks[k];
+          let diff = Math.abs(t - p.a);
+          if (diff > Math.PI) diff = Math.PI * 2 - diff;
+          bump += p.h * Math.exp(-(diff * diff) / (2 * p.w * p.w));
+        }
+        const r = c.R + bump;
         const x = cx + r * Math.cos(t);
         const y = cy + r * Math.sin(t);
         d += (i === 0 ? "M" : "L") + x.toFixed(2) + " " + y.toFixed(2);
@@ -148,22 +164,6 @@
       path.setAttribute("d", d + "Z");
     });
   })();
-
-  function playBgm() {
-    if (!bgm) return;
-    const p = bgm.play();
-    if (p && typeof p.catch === "function") {
-      p.then(() => syncMusicUI(true)).catch(() => syncMusicUI(false));
-    } else {
-      syncMusicUI(true);
-    }
-  }
-
-  function pauseBgm() {
-    if (!bgm) return;
-    bgm.pause();
-    syncMusicUI(false);
-  }
 
   function enterMain() {
     if (entered) return;
@@ -176,26 +176,9 @@
     if (window.__fluidStop) window.__fluidStop();
     stopFlow();
     setTimeout(() => { intro.style.display = "none"; }, 950);
-    /* 进入主屏即播放音乐：此处由用户点击触发，符合浏览器自动播放策略 */
-    musicStarted = true;
-    playBgm();
+    /* 进入主屏即播放音乐：music.js 接管，用户点击触发符合自动播放策略 */
+    playOnEnter();
   }
-
-  /* 点头像切换播放/暂停 */
-  if (avatarMusic) {
-    avatarMusic.addEventListener("click", (e) => {
-      e.stopPropagation();
-      if (!bgm) return;
-      if (bgm.paused) { userPaused = false; playBgm(); }
-      else { userPaused = true; pauseBgm(); }
-    });
-  }
-  /* 页面切到后台时暂停，回到前台仅在未被用户主动暂停时恢复 */
-  document.addEventListener("visibilitychange", () => {
-    if (!bgm || !musicStarted) return;
-    if (document.hidden) { pauseBgm(); }
-    else if (!userPaused) { playBgm(); }
-  });
 
   enterBtn.addEventListener("click", enterMain);
 
