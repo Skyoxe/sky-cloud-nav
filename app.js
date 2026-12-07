@@ -378,11 +378,16 @@
     layer.classList.remove("is-open");
     layer.setAttribute("aria-hidden", "true");
     document.documentElement.classList.remove("tutorial-open");
+    /* 关闭教程时若音乐因视频临时暂停，恢复播放 */
+    try { if (window.SkyMusic && window.SkyMusic.unduck) window.SkyMusic.unduck(); } catch (_) {}
   }
   /* 教程页 iframe（或任何同源子帧）请求关闭时返回首页 */
   window.addEventListener("message", (ev) => {
     const d = ev && ev.data;
-    if (d && d.type === "sky-close-tutorial") closeTutorial();
+    if (!d || !d.type) return;
+    if (d.type === "sky-close-tutorial") closeTutorial();
+    else if (d.type === "sky-bgm-duck") { try { window.SkyMusic.duck(); } catch (_) {} }
+    else if (d.type === "sky-bgm-unduck") { try { window.SkyMusic.unduck(); } catch (_) {} }
   });
 
   /* Q弹按压反馈：点过的按钮锁定入场动画，避免重播闪烁 */
