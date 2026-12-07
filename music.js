@@ -58,16 +58,18 @@
   function pauseLocal() { if (!audio.paused) audio.pause(); syncUI(); }
 
   /* ---------- 播放控制 ---------- */
-  function startPlay() {
+  /* 写入预先算好的 target，而不是异步读到的 audio.currentTime：
+     seek 期间 currentTime 可能还是旧值，写它会导致下一页进度回退 */
+  function startPlay(target) {
     let p = null;
     try { p = audio.play(); } catch (_) { p = null; }
     const ok = () => {
       starting = false;
       armed = false;
-      /* 只有真正开始播放后才写状态，用真实 currentTime */
       const d = dur();
       write({ playing: true, userPaused: false, owner: tabId,
-              t: d > 0 ? (audio.currentTime % d) : audio.currentTime });
+              t: (typeof target === "number" && target >= 0) ? target
+                 : (d > 0 ? (audio.currentTime % d) : audio.currentTime) });
       syncUI();
     };
     const fail = () => { starting = false; armed = true; syncUI(); };
@@ -94,7 +96,7 @@
           if (dur() <= 0) {
             /* 兜底：元数据始终拿不到，用已存进度直接播，绝不归零 */
             starting = true;
-            startPlay();
+            startPlay(calcTarget());
           } else {
             doHost(force);
           }
@@ -117,13 +119,13 @@
         done = true;
         clearTimeout(seekTimer);
         audio.removeEventListener("seeked", begin);
-        startPlay();
+        startPlay(target);
       };
       audio.addEventListener("seeked", begin);
       try { audio.currentTime = target; } catch (_) { begin(); return; }
       seekTimer = setTimeout(begin, 900);
     } else {
-      startPlay();
+      startPlay(target);
     }
   }
 
@@ -166,9 +168,7 @@
 
   /* 页面卸载：立刻保存精确进度，并停掉本页音频，避免两页同时出声 */
   window.addEventListener("pagehide", () => {
-    const d = dur();
-    write({ t: d > 0 ? (audio.currentTime % d) : audio.currentTime,
-            playing: !read().userPaused, owner: tabId });
+    write({ t: calcTarget(), playing: !read().userPaused, owner: tabId });
     pauseLocal();
   });
 
@@ -178,10 +178,12 @@
   });
   window.addEventListener("focus", () => { if (audio.paused && !read().userPaused) host(); });
 
-  /* 只有当前 owner 写进度，避免多页互相覆盖 */
+  /* 只有当前 owner 写进度，避免多页互相覆盖。
+     用 calcTarget()（基于时间戳的理论进度）而非 audio.currentTime：
+     在 seek 未完成或浏览器兼容性导致 currentTime 暂为 0 时也不会把进度写回 0 */
   setInterval(() => {
     if (read().owner === tabId && !audio.paused) {
-      write({ t: audio.currentTime, playing: true, userPaused: false });
+      write({ t: calcTarget(), playing: true, userPaused: false });
     }
   }, 1000);
 
