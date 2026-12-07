@@ -1,8 +1,9 @@
 /* ============================================================
- * Sky·光遇 · 背景音乐（跨页面无缝续播）20261207y
- * 首页与教程页共用：同一时刻只有一个页面发声；进入即播、不等待；
- * 切页时精确接力、进度连续、不重头；点头像暂停/继续。
- * 本版修复：移除播放前对元数据/seek 的阻塞等待，进入立刻出声。
+ * Sky·光遇 · 背景音乐（跨页面无缝续播）20261207z
+ * 首页与教程页共用：同一时刻只有一个页面发声；切页精确接力、进度连续、
+ * 不从头重播；点头像暂停/继续；进入即播。
+ * 本版修复：新标签页打开教程时，先等音频就绪并定位到续播点后再出声，
+ *           杜绝「先从头响一下、再跳过去」的重新播放感。
  * ============================================================ */
 (function () {
   "use strict";
@@ -67,43 +68,56 @@
     starting = true;
     const target = calcTarget();
 
-    /* 先写共享进度（用理论值，不依赖音频异步状态），让其它页立即知道接管 */
+    /* 先写共享进度（用理论值，不依赖音频异步状态） */
     write({ playing: true, userPaused: false, owner: tabId, t: target });
 
-    /* 元数据已就绪：先定位到续播点，浏览器会在 seek 完成后从该点播放（不阻塞） */
-    let seekReady = false;
-    if (dur() > 0) {
-      seekReady = true;
-      if (Math.abs(audio.currentTime - target) > 0.3) {
-        try { audio.currentTime = target; } catch (_) {}
+    /* 关键：在出声之前把进度定位到续播点。
+       若音频元数据尚未就绪，先等就绪再定位再播；
+       这样绝不会「先从头响一下再跳过去」，即不会再有重新播放感。 */
+    const launch = () => {
+      let d = dur();
+      let want = d > 0 ? (target % d) : target;
+      /* seek 到续播点；等 seeked 再 play，确保从正确位置出声 */
+      let started = false;
+      const begin = () => {
+        if (started) return;
+        started = true;
+        audio.removeEventListener("seeked", begin);
+        clearTimeout(seekTimer);
+        let p = null;
+        try { p = audio.play(); } catch (_) { p = null; }
+        const ok = () => { starting = false; armed = false; syncUI(); };
+        const fail = () => { starting = false; armed = true; syncUI(); };
+        if (p && typeof p.then === "function") p.then(ok, fail);
+        else if (p === null) fail();
+        else ok();
+      };
+      if (d > 0 && Math.abs(audio.currentTime - want) > 0.25) {
+        audio.addEventListener("seeked", begin);
+        try { audio.currentTime = want; } catch (_) { begin(); return; }
+        var seekTimer = setTimeout(begin, 700); /* seeked 丢失兜底 */
+      } else {
+        begin();
       }
-    }
+    };
 
-    /* 立刻播放：不等待元数据、不等待 seek 事件。play() 会自动等到有足够数据后开始 */
-    let p = null;
-    try { p = audio.play(); } catch (_) { p = null; }
-    const ok = () => { starting = false; armed = false; syncUI(); };
-    const fail = () => { starting = false; armed = true; syncUI(); };
-    if (p && typeof p.then === "function") p.then(ok, fail);
-    else if (p === null) fail();
-    else ok();
-
-    /* 元数据尚未就绪：等它就绪后再补一次 seek 校正进度；不阻塞已发出的播放 */
-    if (!seekReady) {
+    if (dur() > 0) {
+      launch();
+    } else {
+      /* 元数据未就绪：等它就绪（新标签页首次加载，同源音频通常很快） */
       let done = false;
-      const onMeta = () => {
+      const go = () => {
         if (done) return;
         done = true;
-        audio.removeEventListener("loadedmetadata", onMeta);
-        audio.removeEventListener("canplay", onMeta);
-        const d = dur();
-        if (d > 0 && Math.abs(audio.currentTime - target) > 0.3) {
-          try { audio.currentTime = target; } catch (_) {}
-        }
+        audio.removeEventListener("loadedmetadata", go);
+        audio.removeEventListener("canplay", go);
+        clearTimeout(loadTimer);
+        launch();
       };
-      audio.addEventListener("loadedmetadata", onMeta);
-      audio.addEventListener("canplay", onMeta);
-      setTimeout(onMeta, 8000); /* 兜底清理，避免监听器泄漏 */
+      audio.addEventListener("loadedmetadata", go);
+      audio.addEventListener("canplay", go);
+      var loadTimer = setTimeout(go, 4000); /* 极端兜底，避免永久等待 */
+      try { audio.load(); } catch (_) {}
     }
   }
 
