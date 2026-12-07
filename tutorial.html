@@ -49,7 +49,9 @@ body{
   min-height:100vh; background:var(--bg); color:var(--text);
   font-family:"Outfit","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
   -webkit-font-smoothing:antialiased;
-  padding:max(28px,env(safe-area-inset-top)) 20px max(40px,env(safe-area-inset-bottom));
+  touch-action:manipulation;
+  -webkit-tap-highlight-color:transparent;
+  padding:max(28px,env(safe-area-inset-top)) 20px calc(56px + max(34px, env(safe-area-inset-bottom)));
 }
 body::before{
   content:""; position:fixed; inset:0; z-index:-1; pointer-events:none;
@@ -80,7 +82,8 @@ body::before{
   display:flex;align-items:center;gap:14px;min-height:78px;padding:14px 18px;
   border-radius:16px;text-decoration:none;color:var(--text);
   background:var(--glass);border:1px solid var(--border);
-  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  /* 去掉逐按钮实时模糊，改半透明实底：滚动/点击不掉帧 */
+  background:rgba(38,38,72,.62);
   box-shadow:0 12px 40px rgba(0,0,0,.18);
   transform-origin:center center;
   animation:jelly-in .78s cubic-bezier(.22,.9,.3,1.2) backwards;
@@ -89,7 +92,7 @@ body::before{
 }
 a.entry:hover,button.entry:hover{
   transform:translateY(-4px) scale(1.018,.985);
-  background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.26);
+  background:rgba(52,52,92,.78);border-color:rgba(255,255,255,.26);
   box-shadow:0 18px 46px rgba(0,0,0,.26),0 0 0 1px rgba(160,150,255,.12);
 }
 /* 点过的按钮固定为最终状态：避免 :active 的动画名切换把入场动画重播成「消失又弹回来」 */
@@ -162,7 +165,7 @@ button.entry[aria-expanded="true"] .ico svg{animation:jelly-float 2.2s ease-in-o
 .entry .arrow{margin-left:auto;flex:0 0 auto;opacity:.55}
 .entry .arrow svg{width:17px;height:17px}
 /* ===== 视频弹窗 ===== */
-.video-modal{position:fixed;inset:0;z-index:50;display:flex;align-items:flex-start;justify-content:center;padding:20px;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;background:rgba(8,8,20,.82);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);opacity:0;visibility:hidden;transition:opacity .28s,visibility .28s}
+.video-modal{position:fixed;inset:0;z-index:50;display:flex;align-items:flex-start;justify-content:center;padding:20px;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;background:rgba(8,8,20,.94);opacity:0;visibility:hidden;transition:opacity .28s,visibility .28s}
 .video-modal.open{opacity:1;visibility:visible}
 /* margin:auto 让卡片在内容不满一屏时垂直居中，超过一屏时自动归零、顶部不再被裁切 */
 .video-card{width:min(880px,100%);margin:auto 0;flex:0 0 auto;background:linear-gradient(160deg,rgba(255,255,255,.08),rgba(255,255,255,.03));border:1px solid rgba(255,255,255,.16);border-radius:22px;padding:18px;box-shadow:0 30px 90px rgba(0,0,0,.55);transform:scale(.9) translateY(14px);transition:transform .38s cubic-bezier(.34,1.56,.64,1)}
@@ -194,7 +197,7 @@ a:focus, button:focus { outline: none; }
 </style>
 </head>
 <body data-page-node-id="Fnjr8QFo6xEkuTYVQcE23l">
-<audio id="bgm" src="assets/bgm.m4a?v=20261208f" loop preload="auto" playsinline></audio>
+<audio id="bgm" src="assets/bgm.m4a?v=20261208g" loop preload="auto" playsinline></audio>
 <div class="wrap" data-page-node-id="C1Sfv7qhaMtYGDhnmq7nUz">
 
   <div class="top" data-page-node-id="UTZtm8UEPA95tbJuDUGMpR">
@@ -522,6 +525,6 @@ const ARROW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && modal.classList.contains("open")) closeVideo(); });
 })();
 </script>
-<script src="music.js?v=20261208f"></script>
+<script src="music.js?v=20261208g"></script>
 </body>
 </html>
