@@ -64,7 +64,9 @@
           return `<a href="${esc(SITE.qqGroupUrl)}" style="${jVar}" target="_blank" rel="noopener noreferrer">${body}</a>`;
         }
         if (btn.action === "tutorial") {
-          return `<a href="${esc(SITE.tutorialUrl)}" style="${jVar}" target="_blank" rel="noopener noreferrer">${body}</a>`;
+          /* rel="opener"：保留 window.opener，让教程页能复用本页正在播放的音频，
+             实现切到教程时音乐不中断、不重播（现代浏览器 target=_blank 默认会切断 opener） */
+          return `<a href="${esc(SITE.tutorialUrl)}" style="${jVar}" target="_blank" rel="opener">${body}</a>`;
         }
         return `<button type="button" style="${jVar}" data-action="${esc(btn.action)}">${body}</button>`;
       }).join("");
