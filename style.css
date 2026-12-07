@@ -1021,3 +1021,32 @@ body { -webkit-text-size-adjust: 100%; }
   .avatar-music .card-avatar { width: 108px; height: 108px; }
   .wave-ring { width: 196px; height: 196px; }
 }
+
+/* ============================================================
+ * 教程内嵌层：同页面 iframe，音频宿主始终是首页，切换不中断
+ * ============================================================ */
+.tutorial-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  background: var(--bg);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(12px);
+  transition: opacity .28s ease, transform .28s var(--ease-out), visibility .28s;
+}
+.tutorial-layer.is-open {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+}
+.tutorial-frame {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: var(--bg);
+  -webkit-overflow-scrolling: touch;
+}
+/* 内嵌打开时锁定主屏滚动 */
+html.tutorial-open, html.tutorial-open body { overflow: hidden; }
