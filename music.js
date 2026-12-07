@@ -1,5 +1,5 @@
 /* ============================================================
- * Sky·光遇 · 背景音乐 20261208b
+ * Sky·光遇 · 背景音乐 20261208c
  * 首页是唯一的音频宿主：教程页以 iframe 内嵌在同一个页面里，
  * 音频元素全程只有首页一个，切换不销毁、不重播、不中断。
  * 独立打开教程页（无父页面）时回退为本地播放 + 共享进度续播。
@@ -21,7 +21,7 @@
       e.preventDefault();
       try { window.parent.postMessage({ type: "sky-close-tutorial" }, "*"); } catch (_) {}
     });
-    window.SkyMusic = { host(){}, pause(){}, resume(){}, toggle(){}, syncUI(){} };
+    window.SkyMusic = { host(){}, pause(){}, resume(){}, toggle(){}, syncUI(){}, duck(){}, unduck(){} };
     return;
   }
 
@@ -140,6 +140,24 @@
   }
   function toggle() { if (audio.paused) resume(); else pause(); }
 
+  /* ---------- 视频临时暂停：打开视频让位，关闭后接着放 ---------- */
+  let ducked = false;
+  let duckWasPlaying = false;
+  function duck() {
+    if (ducked) return;
+    ducked = true;
+    duckWasPlaying = !audio.paused;
+    if (!audio.paused) audio.pause();
+    syncUI();
+  }
+  function unduck() {
+    if (!ducked) return;
+    ducked = false;
+    /* 只有之前在播且用户没有主动暂停时才恢复 */
+    if (duckWasPlaying && !read().userPaused) host(true);
+    else syncUI();
+  }
+
   /* ---------- 跨标签页协调（独立标签页场景兜底） ---------- */
   if (bc) {
     bc.onmessage = (e) => {
@@ -190,5 +208,5 @@
   if (!document.getElementById("enterBtn")) host();
   else syncUI();
 
-  window.SkyMusic = { host, pause, resume, toggle, syncUI };
+  window.SkyMusic = { host, pause, resume, toggle, syncUI, duck, unduck };
 })();
