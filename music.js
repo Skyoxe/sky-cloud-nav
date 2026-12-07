@@ -1,7 +1,8 @@
 /* ============================================================
- * Sky·光遇 · 背景音乐（跨页面无缝续播）20261207w
+ * Sky·光遇 · 背景音乐（跨页面无缝续播）20261207x
  * 首页与教程页共用：同一时刻只有一个页面发声，切换时精确接力，
  * 进度连续、不从头播；点头像暂停/继续；不退出网站音乐一直开着。
+ * 本版修复：元数据未就绪时进度被写成 0 导致重播、双页同时发声卡顿。
  * ============================================================ */
 (function () {
   "use strict";
@@ -9,14 +10,18 @@
   if (!audio) return;
 
   const avatar = document.getElementById("avatarMusic");
-  const KEY = "sky_bgm_state_v1";
-  const CH = "sky_bgm_channel_v1";
+  /* 换用全新键名，彻底隔离旧版页面残留的错误状态（旧版曾把进度写 0） */
+  const KEY = "sky_bgm_state_v2";
+  const CH = "sky_bgm_channel_v2";
   const tabId = Math.random().toString(36).slice(2) + Date.now();
-  let yielding = false;      /* 让位导致的暂停：不改写全局状态 */
   let bc = null;
   try { if (window.BroadcastChannel) bc = new BroadcastChannel(CH); } catch (_) {}
 
-  /* ---------- 头像 UI：跟随真实播放状态 ---------- */
+  let starting = false;   /* 接管流程进行中，防重入 */
+  let armed = false;      /* 自动播放被拦截，等首次交互重试 */
+  let metaWait = null;    /* 等待元数据的单次监听 */
+
+  /* ---------- 头像 UI ---------- */
   function syncUI() {
     if (!avatar) return;
     const playing = !audio.paused;
@@ -26,7 +31,7 @@
   audio.addEventListener("play", syncUI);
   audio.addEventListener("pause", syncUI);
 
-  /* ---------- 共享状态读写 ---------- */
+  /* ---------- 共享状态 ---------- */
   function read() {
     try { return JSON.parse(localStorage.getItem(KEY) || "{}") || {}; }
     catch (_) { return {}; }
@@ -37,102 +42,97 @@
     try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (_) {}
     return s;
   }
-  function durationOK() { return isFinite(audio.duration) && audio.duration > 0; }
-  /* 依上次进度 + 流逝时间推算当前应处位置（playing 且未暂停时才累加） */
-  function effectiveTime() {
+  function dur() {
+    return (isFinite(audio.duration) && audio.duration > 0) ? audio.duration : 0;
+  }
+  /* 目标进度：duration 未知时保留已存 t，绝不返回 0 —— 这是重播的根因 */
+  function calcTarget() {
     const s = read();
     let t = Number(s.t) || 0;
     if (s.playing && !s.userPaused) {
-      const ts = Number(s.ts) || Date.now();
-      t += Math.max(0, Date.now() - ts) / 1000;
+      t += Math.max(0, Date.now() - (Number(s.ts) || Date.now())) / 1000;
     }
-    return t;
+    const d = dur();
+    return d > 0 ? (t % d) : t;
   }
+  function pauseLocal() { if (!audio.paused) audio.pause(); syncUI(); }
 
   /* ---------- 播放控制 ---------- */
-  let pendingHost = null;    /* 元数据未就绪时排队的接管请求 */
-  let armed = false;         /* 自动播放被拦截，等首次交互重试 */
+  function startPlay() {
+    let p = null;
+    try { p = audio.play(); } catch (_) { p = null; }
+    const ok = () => {
+      starting = false;
+      armed = false;
+      /* 只有真正开始播放后才写状态，用真实 currentTime */
+      const d = dur();
+      write({ playing: true, userPaused: false, owner: tabId,
+              t: d > 0 ? (audio.currentTime % d) : audio.currentTime });
+      syncUI();
+    };
+    const fail = () => { starting = false; armed = true; syncUI(); };
+    if (p && typeof p.then === "function") p.then(ok, fail);
+    else if (p === null) fail();
+    else ok();
+  }
 
   function doHost(force) {
+    if (starting) return;
     const s = read();
-    if (s.userPaused && !force) {
-      if (!audio.paused) { yielding = true; audio.pause(); }
-      syncUI();
-      return;
-    }
-    yielding = false;
-    /* 目标进度先算好：seek 是异步的，绝不能用 play() 后的 currentTime 写共享进度，
-       否则慢设备上读到 0 会把进度覆盖成 0，导致下一页从头重播 */
-    const target = durationOK() ? (effectiveTime() % audio.duration) : 0;
+    if (s.userPaused && !force) { pauseLocal(); return; }
 
     /* 尽早通知其它页让位，避免两页同时出声造成切换卡顿 */
     if (bc) bc.postMessage({ type: "host", tab: tabId, owner: tabId });
 
-    function startPlay() {
-      const p = audio.play();
-      if (p && typeof p.catch === "function") p.catch(() => { armed = true; });
-      syncUI();
+    /* duration 未就绪：等元数据，期间绝不写共享进度（否则会被写成 0） */
+    if (dur() <= 0) {
+      if (!metaWait) {
+        metaWait = { timer: 0 };
+        const go = () => {
+          const w = metaWait; metaWait = null;
+          if (w) { clearTimeout(w.timer); audio.removeEventListener("loadedmetadata", go); audio.removeEventListener("canplay", go); }
+          if (dur() <= 0) {
+            /* 兜底：元数据始终拿不到，用已存进度直接播，绝不归零 */
+            starting = true;
+            startPlay();
+          } else {
+            doHost(force);
+          }
+        };
+        audio.addEventListener("loadedmetadata", go);
+        audio.addEventListener("canplay", go);
+        metaWait.timer = setTimeout(go, 5000);
+      }
+      return;
     }
 
-    /* seek 完成后再播，避免从 0 闪一下；带超时兜底防止 seeked 事件丢失 */
-    if (durationOK() && Math.abs(audio.currentTime - target) > 0.3) {
-      let started = false;
+    starting = true;
+    const target = calcTarget();
+    /* seek 是异步的：等 seeked 后再播，避免从 0 闪一下 */
+    if (Math.abs(audio.currentTime - target) > 0.25) {
+      let done = false;
+      let seekTimer = 0;
       const begin = () => {
-        if (started) return;
-        started = true;
+        if (done) return;
+        done = true;
+        clearTimeout(seekTimer);
         audio.removeEventListener("seeked", begin);
         startPlay();
       };
       audio.addEventListener("seeked", begin);
-      try { audio.currentTime = target; } catch (_) { begin(); }
-      setTimeout(begin, 600);
+      try { audio.currentTime = target; } catch (_) { begin(); return; }
+      seekTimer = setTimeout(begin, 900);
     } else {
       startPlay();
     }
-
-    /* 用计算出的 target 写进度（稳定、不依赖异步 currentTime） */
-    write({ playing: true, userPaused: false, owner: tabId, t: target });
   }
 
-  function host(force) {
-    /* 元数据未就绪：排队等 loadedmetadata，避免 duration 未知而从 0 播 */
-    if (audio.readyState < 1) {
-      pendingHost = { force: !!force };
-      try { audio.load(); } catch (_) {}
-      return;
-    }
-    doHost(force);
-  }
-
-  function onMetaReady() {
-    if (pendingHost) { const f = pendingHost; pendingHost = null; doHost(f.force); }
-  }
-  audio.addEventListener("loadedmetadata", onMetaReady);
-  audio.addEventListener("canplay", onMetaReady);
-
-  /* 让出播放权：只有当前 owner 写进度，避免旧持有者覆盖新持有者进度 */
-  function yield_() {
-    if (audio.paused) return;
-    yielding = true;
-    if (read().owner === tabId) write({ t: audio.currentTime, playing: true });
-    audio.pause();
-  }
-
-  /* 切后台不立刻停：给另一页面接管留时间，消除切换空档 */
-  let yieldTimer = 0;
-  function cancelYield() { if (yieldTimer) { clearTimeout(yieldTimer); yieldTimer = 0; } }
-  function scheduleYield() {
-    if (audio.paused) return;
-    cancelYield();
-    yieldTimer = setTimeout(() => { yieldTimer = 0; yield_(); }, 900);
-  }
+  function host(force) { if (!starting) doHost(force); }
 
   function pause() {
-    cancelYield();
     write({ t: audio.currentTime, playing: false, userPaused: true });
-    if (!audio.paused) { yielding = true; audio.pause(); }
+    pauseLocal();
     if (bc) bc.postMessage({ type: "pause" });
-    syncUI();
   }
   function resume() {
     write({ userPaused: false, playing: true });
@@ -146,56 +146,55 @@
     bc.onmessage = (e) => {
       const m = e.data || {};
       if (m.type === "host" && m.tab !== tabId) {
-        cancelYield();
-        yield_();                       /* 收到接管信号才让位 */
+        pauseLocal();                       /* 立即让位，不等延迟 */
       } else if (m.type === "pause") {
-        if (read().userPaused) write({ userPaused: true, playing: false });
-        if (!audio.paused) { yielding = true; audio.pause(); }
+        write({ userPaused: true, playing: false });
+        pauseLocal();
       } else if (m.type === "resume") {
         if (read().userPaused) { write({ userPaused: false }); host(true); }
       }
     };
   }
-  /* storage 事件兜底（BroadcastChannel 不可用时） */
   window.addEventListener("storage", (e) => {
     if (e.key !== KEY || !e.newValue) return;
     try {
       const s = JSON.parse(e.newValue);
-      if (s.userPaused) {
-        if (!audio.paused) { yielding = true; audio.pause(); }
-      } else if (s.owner && s.owner !== tabId && !audio.paused) {
-        cancelYield();
-        yield_();
-      }
+      if (s.userPaused) pauseLocal();
+      else if (s.owner && s.owner !== tabId) pauseLocal();
     } catch (_) {}
   });
 
-  /* 页面切换焦点 / 可见性：当前页面接管播放（尊重全局暂停） */
-  document.addEventListener("visibilitychange", () => {
-    if (document.hidden) scheduleYield();
-    else { cancelYield(); if (!read().userPaused) host(); }
+  /* 页面卸载：立刻保存精确进度，并停掉本页音频，避免两页同时出声 */
+  window.addEventListener("pagehide", () => {
+    const d = dur();
+    write({ t: d > 0 ? (audio.currentTime % d) : audio.currentTime,
+            playing: !read().userPaused, owner: tabId });
+    pauseLocal();
   });
-  window.addEventListener("focus", () => { cancelYield(); if (audio.paused && !read().userPaused) host(); });
 
-  /* 定期保存进度，供切换时无缝续播 */
-  setInterval(() => { if (!audio.paused) write({ t: audio.currentTime, playing: true, userPaused: false }); }, 1000);
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) pauseLocal();
+    else if (!read().userPaused) host();
+  });
+  window.addEventListener("focus", () => { if (audio.paused && !read().userPaused) host(); });
+
+  /* 只有当前 owner 写进度，避免多页互相覆盖 */
+  setInterval(() => {
+    if (read().owner === tabId && !audio.paused) {
+      write({ t: audio.currentTime, playing: true, userPaused: false });
+    }
+  }, 1000);
 
   /* 自动播放被拦截：首次点击任意处恢复 */
   document.addEventListener("pointerdown", () => {
     if (armed && audio.paused && !read().userPaused) { armed = false; host(true); }
   });
 
-  /* 点头像切换播放/暂停 */
-  if (avatar) {
-    avatar.addEventListener("click", (e) => { e.stopPropagation(); toggle(); });
-  }
+  if (avatar) avatar.addEventListener("click", (e) => { e.stopPropagation(); toggle(); });
 
-  /* 教程页（无进入按钮）：元数据就绪后接管；首页由进入主屏触发 */
-  const hasEnter = !!document.getElementById("enterBtn");
-  if (!hasEnter) {
-    if (audio.readyState >= 1) host();        /* 已就绪立即接管 */
-    else host();                               /* host() 内部会排队等元数据 */
-  } else syncUI();
+  /* 教程页无进入按钮：立即接管（内部等元数据）；首页由进入主屏触发 */
+  if (!document.getElementById("enterBtn")) host();
+  else syncUI();
 
   window.SkyMusic = { host, pause, resume, toggle, syncUI };
 })();
