@@ -121,11 +121,11 @@
 
   /* 生成头像周围一圈「心电图式尖脉冲」：平缓基线 + 尖锐的针状尖峰，紧贴头像。
      尖峰用尖顶三角脉冲（非圆滑高斯），跳得快、此起彼伏，像心电图的 QRS 波。
-     为流畅：30fps 限帧、只算尖峰附近角度、暂停/后台即停。 */
+     为流畅：只算尖峰附近角度、暂停/后台即停；60fps 顺滑弹跳。 */
   (function buildWaves() {
     const paths = Array.prototype.slice.call(document.querySelectorAll(".wave-path"));
     if (!paths.length) return;
-    const cx = 110, cy = 110, steps = 200;
+    const cx = 110, cy = 110, steps = 144;
     /* 基线半径贴近头像，尖峰向外伸出。每条环：基线R、尖峰数n、尖峰高度amp、种子 */
     const cfg = [
       { R: 66, n: 7, amp: 34, seed: 11 },
@@ -182,13 +182,13 @@
       }
     }
 
-    /* 30fps 限帧，避免逐帧 SVG 重绘拖慢滚动 */
+    /* 60fps 顺滑弹跳；尖峰算法很轻，配合降步数保持流畅 */
     let raf = 0, last = 0, running = false;
     const bgm = document.getElementById("bgm");
     function isPlaying() { return bgm && !bgm.paused && !document.hidden; }
     function loop(now) {
       if (!running) return;
-      if (now - last >= 33) { last = now; draw(now); }
+      if (now - last >= 16) { last = now; draw(now); }
       raf = requestAnimationFrame(loop);
     }
     function start() { if (running || !isPlaying()) return; running = true; raf = requestAnimationFrame(loop); }
