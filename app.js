@@ -117,19 +117,18 @@
     try { if (window.SkyMusic) window.SkyMusic.host(true); } catch (_) {}
   }
 
-  /* 生成头像周围一圈「动态音频波形」：平缓基线 + 高低尖峰，紧贴头像。
-     每个尖峰独立做弹性弹跳（错峰相位 + 不同频率），像音频均衡器在跳动。
-     为流畅：30fps 限帧、只算基线附近角度、暂停/后台即停。 */
+  /* 生成头像周围一圈「心电图式尖脉冲」：平缓基线 + 尖锐的针状尖峰，紧贴头像。
+     尖峰用尖顶三角脉冲（非圆滑高斯），跳得快、此起彼伏，像心电图的 QRS 波。
+     为流畅：30fps 限帧、只算尖峰附近角度、暂停/后台即停。 */
   (function buildWaves() {
     const paths = Array.prototype.slice.call(document.querySelectorAll(".wave-path"));
     if (!paths.length) return;
-    const cx = 110, cy = 110, steps = 180;
-    /* 基线半径贴近头像（头像半径 viewBox≈63），尖峰向外伸出形成声波。
-       每条环：基线R、尖峰数n、尖峰最大高度amp、随机种子 */
+    const cx = 110, cy = 110, steps = 200;
+    /* 基线半径贴近头像，尖峰向外伸出。每条环：基线R、尖峰数n、尖峰高度amp、种子 */
     const cfg = [
-      { R: 66, n: 6, amp: 32, seed: 11 },
-      { R: 68, n: 9, amp: 21, seed: 23 },
-      { R: 65, n: 5, amp: 36, seed: 37 },
+      { R: 66, n: 7, amp: 34, seed: 11 },
+      { R: 68, n: 11, amp: 22, seed: 23 },
+      { R: 65, n: 5, amp: 38, seed: 37 },
     ];
     function rand(seed) {
       let s = seed >>> 0;
@@ -140,12 +139,14 @@
       const rnd = rand(c.seed);
       const peaks = [];
       for (let i = 0; i < c.n; i += 1) {
+        let a0 = (i / c.n) * Math.PI * 2 + (rnd() - 0.5) * 0.4;
+        if (a0 < 0) a0 += Math.PI * 2;               /* 规范到 [0,2π)，避免环绕漏算 */
         peaks.push({
-          a: (i / c.n) * Math.PI * 2 + (rnd() - 0.5) * 0.55,
-          w: 0.028 + rnd() * 0.04,
-          h: c.amp * (0.35 + rnd() * 0.65),
-          /* 每个尖峰独立的弹跳频率与相位，形成此起彼伏的动感 */
-          spd: 1.6 + rnd() * 2.2,
+          a: a0,
+          w: 0.02 + rnd() * 0.022,                    /* 更窄 → 更尖 */
+          h: c.amp * (0.45 + rnd() * 0.55),
+          /* 心跳式快速跳动：频率更高，错峰相位形成此起彼伏 */
+          spd: 3.2 + rnd() * 3.2,
           ph: rnd() * Math.PI * 2,
         });
       }
@@ -164,10 +165,13 @@
             const p = ring.peaks[k];
             let diff = Math.abs(a - p.a);
             if (diff > Math.PI) diff = Math.PI * 2 - diff;
-            if (diff > p.w * 3) continue;              /* 远处尖峰跳过，省计算 */
-            /* 弹性跳动：基础高度 + 正弦脉动，尖峰越高跳得越明显 */
-            const pulse = 0.55 + 0.45 * Math.sin(t * p.spd + p.ph);
-            bump += p.h * pulse * Math.exp(-(diff * diff) / (2 * p.w * p.w));
+            if (diff >= p.w) continue;                 /* 尖峰之外是平基线，直接跳过 */
+            /* 尖顶三角脉冲：1-|diff|/w，取幂让峰顶更尖、两侧更陡（心电图感） */
+            const tri = 1 - diff / p.w;
+            const spike = tri * tri * tri;             /* 三次方 → 尖锐针状 */
+            /* 快速弹跳：0.3 底噪 + 0.7 脉动，尖峰忽高忽低 */
+            const pulse = 0.3 + 0.7 * (0.5 + 0.5 * Math.sin(t * p.spd + p.ph));
+            bump += p.h * pulse * spike;
           }
           const r2 = ring.R + bump;
           d += (i === 0 ? "M" : "L") + (cx + r2 * Math.cos(a)).toFixed(2) + " " + (cy + r2 * Math.sin(a)).toFixed(2);
