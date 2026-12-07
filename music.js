@@ -1,8 +1,8 @@
 /* ============================================================
- * Sky·光遇 · 背景音乐（跨页面无缝续播）20261207x
- * 首页与教程页共用：同一时刻只有一个页面发声，切换时精确接力，
- * 进度连续、不从头播；点头像暂停/继续；不退出网站音乐一直开着。
- * 本版修复：元数据未就绪时进度被写成 0 导致重播、双页同时发声卡顿。
+ * Sky·光遇 · 背景音乐（跨页面无缝续播）20261207y
+ * 首页与教程页共用：同一时刻只有一个页面发声；进入即播、不等待；
+ * 切页时精确接力、进度连续、不重头；点头像暂停/继续。
+ * 本版修复：移除播放前对元数据/seek 的阻塞等待，进入立刻出声。
  * ============================================================ */
 (function () {
   "use strict";
@@ -10,7 +10,6 @@
   if (!audio) return;
 
   const avatar = document.getElementById("avatarMusic");
-  /* 换用全新键名，彻底隔离旧版页面残留的错误状态（旧版曾把进度写 0） */
   const KEY = "sky_bgm_state_v2";
   const CH = "sky_bgm_channel_v2";
   const tabId = Math.random().toString(36).slice(2) + Date.now();
@@ -19,7 +18,6 @@
 
   let starting = false;   /* 接管流程进行中，防重入 */
   let armed = false;      /* 自动播放被拦截，等首次交互重试 */
-  let metaWait = null;    /* 等待元数据的单次监听 */
 
   /* ---------- 头像 UI ---------- */
   function syncUI() {
@@ -45,7 +43,7 @@
   function dur() {
     return (isFinite(audio.duration) && audio.duration > 0) ? audio.duration : 0;
   }
-  /* 目标进度：duration 未知时保留已存 t，绝不返回 0 —— 这是重播的根因 */
+  /* 目标进度：duration 未知时保留已存 t，绝不返回 0（避免从头重播） */
   function calcTarget() {
     const s = read();
     let t = Number(s.t) || 0;
@@ -58,81 +56,61 @@
   function pauseLocal() { if (!audio.paused) audio.pause(); syncUI(); }
 
   /* ---------- 播放控制 ---------- */
-  /* 写入预先算好的 target，而不是异步读到的 audio.currentTime：
-     seek 期间 currentTime 可能还是旧值，写它会导致下一页进度回退 */
-  function startPlay(target) {
-    let p = null;
-    try { p = audio.play(); } catch (_) { p = null; }
-    const ok = () => {
-      starting = false;
-      armed = false;
-      const d = dur();
-      write({ playing: true, userPaused: false, owner: tabId,
-              t: (typeof target === "number" && target >= 0) ? target
-                 : (d > 0 ? (audio.currentTime % d) : audio.currentTime) });
-      syncUI();
-    };
-    const fail = () => { starting = false; armed = true; syncUI(); };
-    if (p && typeof p.then === "function") p.then(ok, fail);
-    else if (p === null) fail();
-    else ok();
-  }
-
   function doHost(force) {
     if (starting) return;
     const s = read();
     if (s.userPaused && !force) { pauseLocal(); return; }
 
-    /* 尽早通知其它页让位，避免两页同时出声造成切换卡顿 */
+    /* 尽早通知其它页让位，避免两页同时出声造成卡顿 */
     if (bc) bc.postMessage({ type: "host", tab: tabId, owner: tabId });
-
-    /* duration 未就绪：等元数据，期间绝不写共享进度（否则会被写成 0） */
-    if (dur() <= 0) {
-      if (!metaWait) {
-        metaWait = { timer: 0 };
-        const go = () => {
-          const w = metaWait; metaWait = null;
-          if (w) { clearTimeout(w.timer); audio.removeEventListener("loadedmetadata", go); audio.removeEventListener("canplay", go); }
-          if (dur() <= 0) {
-            /* 兜底：元数据始终拿不到，用已存进度直接播，绝不归零 */
-            starting = true;
-            startPlay(calcTarget());
-          } else {
-            doHost(force);
-          }
-        };
-        audio.addEventListener("loadedmetadata", go);
-        audio.addEventListener("canplay", go);
-        metaWait.timer = setTimeout(go, 5000);
-      }
-      return;
-    }
 
     starting = true;
     const target = calcTarget();
-    /* seek 是异步的：等 seeked 后再播，避免从 0 闪一下 */
-    if (Math.abs(audio.currentTime - target) > 0.25) {
+
+    /* 先写共享进度（用理论值，不依赖音频异步状态），让其它页立即知道接管 */
+    write({ playing: true, userPaused: false, owner: tabId, t: target });
+
+    /* 元数据已就绪：先定位到续播点，浏览器会在 seek 完成后从该点播放（不阻塞） */
+    let seekReady = false;
+    if (dur() > 0) {
+      seekReady = true;
+      if (Math.abs(audio.currentTime - target) > 0.3) {
+        try { audio.currentTime = target; } catch (_) {}
+      }
+    }
+
+    /* 立刻播放：不等待元数据、不等待 seek 事件。play() 会自动等到有足够数据后开始 */
+    let p = null;
+    try { p = audio.play(); } catch (_) { p = null; }
+    const ok = () => { starting = false; armed = false; syncUI(); };
+    const fail = () => { starting = false; armed = true; syncUI(); };
+    if (p && typeof p.then === "function") p.then(ok, fail);
+    else if (p === null) fail();
+    else ok();
+
+    /* 元数据尚未就绪：等它就绪后再补一次 seek 校正进度；不阻塞已发出的播放 */
+    if (!seekReady) {
       let done = false;
-      let seekTimer = 0;
-      const begin = () => {
+      const onMeta = () => {
         if (done) return;
         done = true;
-        clearTimeout(seekTimer);
-        audio.removeEventListener("seeked", begin);
-        startPlay(target);
+        audio.removeEventListener("loadedmetadata", onMeta);
+        audio.removeEventListener("canplay", onMeta);
+        const d = dur();
+        if (d > 0 && Math.abs(audio.currentTime - target) > 0.3) {
+          try { audio.currentTime = target; } catch (_) {}
+        }
       };
-      audio.addEventListener("seeked", begin);
-      try { audio.currentTime = target; } catch (_) { begin(); return; }
-      seekTimer = setTimeout(begin, 900);
-    } else {
-      startPlay(target);
+      audio.addEventListener("loadedmetadata", onMeta);
+      audio.addEventListener("canplay", onMeta);
+      setTimeout(onMeta, 8000); /* 兜底清理，避免监听器泄漏 */
     }
   }
 
   function host(force) { if (!starting) doHost(force); }
 
   function pause() {
-    write({ t: audio.currentTime, playing: false, userPaused: true });
+    write({ t: calcTarget(), playing: false, userPaused: true });
     pauseLocal();
     if (bc) bc.postMessage({ type: "pause" });
   }
@@ -166,7 +144,7 @@
     } catch (_) {}
   });
 
-  /* 页面卸载：立刻保存精确进度，并停掉本页音频，避免两页同时出声 */
+  /* 页面卸载：立刻保存进度，并停掉本页音频，避免两页同时出声 */
   window.addEventListener("pagehide", () => {
     write({ t: calcTarget(), playing: !read().userPaused, owner: tabId });
     pauseLocal();
@@ -178,9 +156,7 @@
   });
   window.addEventListener("focus", () => { if (audio.paused && !read().userPaused) host(); });
 
-  /* 只有当前 owner 写进度，避免多页互相覆盖。
-     用 calcTarget()（基于时间戳的理论进度）而非 audio.currentTime：
-     在 seek 未完成或浏览器兼容性导致 currentTime 暂为 0 时也不会把进度写回 0 */
+  /* 只有当前 owner 写进度，用理论进度避免 seek 期间读到旧值写回 */
   setInterval(() => {
     if (read().owner === tabId && !audio.paused) {
       write({ t: calcTarget(), playing: true, userPaused: false });
@@ -194,7 +170,7 @@
 
   if (avatar) avatar.addEventListener("click", (e) => { e.stopPropagation(); toggle(); });
 
-  /* 教程页无进入按钮：立即接管（内部等元数据）；首页由进入主屏触发 */
+  /* 教程页无进入按钮：立即接管；首页由进入主屏触发 */
   if (!document.getElementById("enterBtn")) host();
   else syncUI();
 
