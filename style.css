@@ -1107,3 +1107,20 @@ a:focus, button:focus, [role="button"]:focus { outline: none; }
 /* 网盘下载卡片：淡彩折射边，保持原背景不变 */
 .download-card { border-color: rgba(123, 104, 238, .26); }
 .enter-ring { border-color: rgba(255, 255, 255, .5); }
+
+/* ============================================================
+ * 性能与触摸优化：教程 iframe 底部安全区由父层兜住 + 60fps 顺滑
+ * ============================================================ */
+/* iframe 内 env(safe-area-inset-bottom) 为 0，父层把 iframe 抬高，底部留出系统手势区 */
+.tutorial-frame {
+  height: calc(100% - var(--safe-b, 0px));
+}
+/* 消除手机 300ms 点击延迟、禁止双击缩放导致的重排卡顿 */
+.card-links a, .card-links button, .download-card, .enter, .qr-close, .back {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+/* 让点击反馈走 GPU 合成层，避免触发整页重绘 */
+.card-links a, .card-links button, .download-card, .enter-ring {
+  will-change: transform;
+}
