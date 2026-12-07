@@ -64,9 +64,9 @@
           return `<a href="${esc(SITE.qqGroupUrl)}" style="${jVar}" target="_blank" rel="noopener noreferrer">${body}</a>`;
         }
         if (btn.action === "tutorial") {
-          /* rel="opener"：保留 window.opener，让教程页能复用本页正在播放的音频，
-             实现切到教程时音乐不中断、不重播（现代浏览器 target=_blank 默认会切断 opener） */
-          return `<a href="${esc(SITE.tutorialUrl)}" style="${jVar}" target="_blank" rel="opener">${body}</a>`;
+          /* 教程在当前页面内嵌 iframe 打开：音频宿主始终是首页，
+             切换不销毁、不重播、不中断（手机上也不会被后台暂停） */
+          return `<a href="${esc(SITE.tutorialUrl)}" style="${jVar}" data-tutorial="1">${body}</a>`;
         }
         return `<button type="button" style="${jVar}" data-action="${esc(btn.action)}">${body}</button>`;
       }).join("");
@@ -362,6 +362,29 @@
     if (e.key === "Escape" && !modal.hidden) closeQr();
   });
 
+  /* ====== 教程内嵌：同页面 iframe，音频宿主始终是首页，切换不中断 ====== */
+  function openTutorial(url) {
+    const layer = document.getElementById("tutorialLayer");
+    const frame = document.getElementById("tutorialFrame");
+    if (!layer || !frame) return;
+    if (url && frame.getAttribute("src") !== url) frame.src = url;
+    layer.classList.add("is-open");
+    layer.setAttribute("aria-hidden", "false");
+    document.documentElement.classList.add("tutorial-open");
+  }
+  function closeTutorial() {
+    const layer = document.getElementById("tutorialLayer");
+    if (!layer) return;
+    layer.classList.remove("is-open");
+    layer.setAttribute("aria-hidden", "true");
+    document.documentElement.classList.remove("tutorial-open");
+  }
+  /* 教程页 iframe（或任何同源子帧）请求关闭时返回首页 */
+  window.addEventListener("message", (ev) => {
+    const d = ev && ev.data;
+    if (d && d.type === "sky-close-tutorial") closeTutorial();
+  });
+
   /* Q弹按压反馈：点过的按钮锁定入场动画，避免重播闪烁 */
   document.addEventListener("click", (e) => {
     const el = e.target.closest(".card-links a, .card-links button, .download-card, .enter, .qr-close");
@@ -373,6 +396,10 @@
 
   /* 统一事件委托 */
   document.addEventListener("click", (e) => {
+    /* 教程：在当前页面内嵌打开，音频宿主始终是首页，切页不中断 */
+    const tutEl = e.target.closest("[data-tutorial]");
+    if (tutEl) { e.preventDefault(); openTutorial(tutEl.getAttribute("href")); return; }
+    if (e.target.closest("#tutorialClose")) { e.preventDefault(); closeTutorial(); return; }
     const actionEl = e.target.closest("[data-action]");
     if (actionEl) {
       const action = actionEl.dataset.action;
