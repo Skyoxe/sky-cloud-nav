@@ -301,8 +301,9 @@ body.no-webgl .intro {
 .card-links button:hover { background: var(--glass-strong); border-color: rgba(255, 255, 255, .2); transform: translateY(-4px); }
 .card-links a:active,
 .card-links button:active { transform: scale(.97); }
+/* 取消点击/触摸后的蓝色方框（focus 外框） */
 .card-links a:focus-visible,
-.card-links button:focus-visible { outline: 2px solid var(--violet); outline-offset: 2px; }
+.card-links button:focus-visible { outline: none; }
 .card-links svg { width: 20px; height: 20px; flex-shrink: 0; opacity: .88; }
 .card-links span { font-size: .84rem; letter-spacing: .03em; }
 .toast {
@@ -389,7 +390,7 @@ body.no-webgl .intro {
   box-shadow: 0 14px 32px -18px var(--glow, rgba(123, 104, 238, .42));
 }
 .download-card:active { transform: scale(.98); }
-.download-card:focus-visible { outline: 2px solid var(--violet); outline-offset: 2px; }
+.download-card:focus-visible { outline: none; }
 
 /* 网盘徽章：彩色玻璃质感（渐变 + 斜向高光 + 内描边 + 品牌色柔光），不再是纯色块 */
 .download-badge {
@@ -964,7 +965,7 @@ body { -webkit-text-size-adjust: 100%; }
   border-radius: 50%;
   -webkit-tap-highlight-color: transparent;
 }
-.avatar-music:focus-visible { outline: 2px solid var(--violet, #7B68EE); outline-offset: 6px; }
+.avatar-music:focus-visible { outline: none; }
 
 @keyframes avatar-spin {
   from { transform: rotate(0deg); }
@@ -1050,3 +1051,10 @@ body { -webkit-text-size-adjust: 100%; }
 }
 /* 内嵌打开时锁定主屏滚动 */
 html.tutorial-open, html.tutorial-open body { overflow: hidden; }
+
+/* 取消手机上点击按钮/链接时的蓝色高亮方框 */
+a, button, [role="button"] {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+}
+a:focus, button:focus, [role="button"]:focus { outline: none; }
