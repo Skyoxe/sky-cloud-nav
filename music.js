@@ -1,5 +1,5 @@
 /* ============================================================
- * Sky·光遇 · 背景音乐（跨页面无缝续播）20261207v
+ * Sky·光遇 · 背景音乐（跨页面无缝续播）20261207w
  * 首页与教程页共用：同一时刻只有一个页面发声，切换时精确接力，
  * 进度连续、不从头播；点头像暂停/继续；不退出网站音乐一直开着。
  * ============================================================ */
@@ -61,17 +61,37 @@
       return;
     }
     yielding = false;
-    /* 精确 seek 到共享进度后再播，确保"接着放"而非从 0 开始 */
-    if (durationOK()) {
-      const target = effectiveTime() % audio.duration;
-      try { if (Math.abs(audio.currentTime - target) > 0.3) audio.currentTime = target; }
-      catch (_) {}
-    }
-    const p = audio.play();
-    if (p && typeof p.catch === "function") p.catch(() => { armed = true; });
-    write({ playing: true, userPaused: false, owner: tabId, t: audio.currentTime });
-    syncUI();
+    /* 目标进度先算好：seek 是异步的，绝不能用 play() 后的 currentTime 写共享进度，
+       否则慢设备上读到 0 会把进度覆盖成 0，导致下一页从头重播 */
+    const target = durationOK() ? (effectiveTime() % audio.duration) : 0;
+
+    /* 尽早通知其它页让位，避免两页同时出声造成切换卡顿 */
     if (bc) bc.postMessage({ type: "host", tab: tabId, owner: tabId });
+
+    function startPlay() {
+      const p = audio.play();
+      if (p && typeof p.catch === "function") p.catch(() => { armed = true; });
+      syncUI();
+    }
+
+    /* seek 完成后再播，避免从 0 闪一下；带超时兜底防止 seeked 事件丢失 */
+    if (durationOK() && Math.abs(audio.currentTime - target) > 0.3) {
+      let started = false;
+      const begin = () => {
+        if (started) return;
+        started = true;
+        audio.removeEventListener("seeked", begin);
+        startPlay();
+      };
+      audio.addEventListener("seeked", begin);
+      try { audio.currentTime = target; } catch (_) { begin(); }
+      setTimeout(begin, 600);
+    } else {
+      startPlay();
+    }
+
+    /* 用计算出的 target 写进度（稳定、不依赖异步 currentTime） */
+    write({ playing: true, userPaused: false, owner: tabId, t: target });
   }
 
   function host(force) {
@@ -90,11 +110,11 @@
   audio.addEventListener("loadedmetadata", onMetaReady);
   audio.addEventListener("canplay", onMetaReady);
 
-  /* 让出播放权：写真实进度但不改全局 playing/userPaused */
+  /* 让出播放权：只有当前 owner 写进度，避免旧持有者覆盖新持有者进度 */
   function yield_() {
     if (audio.paused) return;
     yielding = true;
-    write({ t: audio.currentTime, playing: true });
+    if (read().owner === tabId) write({ t: audio.currentTime, playing: true });
     audio.pause();
   }
 
