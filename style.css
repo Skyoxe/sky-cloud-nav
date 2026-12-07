@@ -1058,3 +1058,113 @@ a, button, [role="button"] {
   -webkit-touch-callout: none;
 }
 a:focus, button:focus, [role="button"]:focus { outline: none; }
+
+/* ============================================================
+ * 液态玻璃 + 边缘折射（纯渐变实现，不增加 backdrop-filter 开销）
+ * ============================================================ */
+
+/* —— 主导航按钮：液态玻璃质感 + 折射彩边 —— */
+.card-links a,
+.card-links button {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border: 1px solid transparent;
+  border-radius: 15px;
+  background:
+    linear-gradient(150deg, rgba(255,255,255,.14), rgba(255,255,255,.035) 52%, rgba(123,104,238,.07)) padding-box,
+    linear-gradient(135deg,
+      rgba(255,255,255,.75) 0%,
+      rgba(168,140,255,.45) 18%,
+      rgba(255,255,255,.06) 42%,
+      rgba(74,144,217,.35) 72%,
+      rgba(255,255,255,.55) 100%) border-box;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.42),
+    inset 0 -8px 16px rgba(0,0,0,.16),
+    0 8px 22px -12px rgba(123,104,238,.4);
+  transition: background .3s ease, box-shadow .35s ease, transform .35s var(--ease-out), border-color .3s ease;
+}
+/* 顶部弧形高光：玻璃上缘聚光 */
+.card-links a::before,
+.card-links button::before {
+  content: "";
+  position: absolute;
+  left: 8%; right: 8%; top: 0;
+  height: 46%;
+  border-radius: 0 0 50% 50%;
+  background: linear-gradient(to bottom, rgba(255,255,255,.20), rgba(255,255,255,.02));
+  pointer-events: none;
+  z-index: -1;
+}
+/* 折射扫光：斜向高光缓慢流过 */
+.card-links a::after,
+.card-links button::after {
+  content: "";
+  position: absolute;
+  inset: -60% -80%;
+  background: linear-gradient(115deg, transparent 40%, rgba(255,255,255,.20) 49%, rgba(168,140,255,.10) 53%, transparent 62%);
+  transform: translateX(-30%);
+  transition: transform .7s var(--ease-out);
+  pointer-events: none;
+  z-index: -1;
+}
+.card-links a:hover,
+.card-links button:hover {
+  border-color: transparent;
+  background:
+    linear-gradient(150deg, rgba(255,255,255,.2), rgba(255,255,255,.05) 52%, rgba(123,104,238,.1)) padding-box,
+    linear-gradient(135deg,
+      rgba(255,255,255,.95) 0%,
+      rgba(236,72,153,.5) 20%,
+      rgba(255,255,255,.08) 45%,
+      rgba(74,144,217,.55) 72%,
+      rgba(255,255,255,.85) 100%) border-box;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.6),
+    inset 0 -8px 18px rgba(0,0,0,.14),
+    0 14px 30px -12px rgba(123,104,238,.55);
+}
+.card-links a:hover::after,
+.card-links button:hover::after { transform: translateX(30%); }
+
+/* —— 主卡片：液态玻璃边缘折射 —— */
+.card::before {
+  border: 1px solid transparent;
+  background:
+    radial-gradient(120% 60% at 50% -8%, rgba(255,255,255,.14), transparent 60%),
+    linear-gradient(155deg, rgba(255,255,255,.07), rgba(255,255,255,.02) 60%, rgba(123,104,238,.05)) padding-box,
+    linear-gradient(140deg,
+      rgba(255,255,255,.55) 0%,
+      rgba(168,140,255,.28) 22%,
+      rgba(255,255,255,.04) 48%,
+      rgba(74,144,217,.25) 76%,
+      rgba(255,255,255,.45) 100%) border-box;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.3),
+    inset 0 -16px 40px rgba(0,0,0,.16),
+    0 30px 80px rgba(0,0,0,.22);
+}
+
+/* —— 头像：折射彩环 —— */
+.card-avatar {
+  border: 3px solid transparent;
+  background:
+    linear-gradient(#fff, #fff) padding-box,
+    linear-gradient(135deg, rgba(255,255,255,.95), rgba(168,140,255,.8) 35%, rgba(74,144,217,.7) 70%, rgba(236,72,153,.7)) border-box;
+  box-shadow: 0 12px 34px rgba(0,0,0,.38), 0 0 0 5px rgba(169,140,255,.16), inset 0 0 0 1px rgba(255,255,255,.4);
+}
+
+/* —— 下载卡片：折射描边增强 —— */
+.download-card {
+  border: 1px solid transparent;
+  background:
+    linear-gradient(150deg, rgba(255,255,255,.09), rgba(255,255,255,.02) 55%, rgba(123,104,238,.05)) padding-box,
+    linear-gradient(135deg, rgba(255,255,255,.6), rgba(168,140,255,.3) 25%, rgba(255,255,255,.04) 50%, rgba(74,144,217,.3) 78%, rgba(255,255,255,.5)) border-box;
+}
+
+/* —— 进入按钮：折射环 —— */
+.enter-ring {
+  border-color: rgba(255,255,255,.55);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.5), 0 0 24px rgba(168,140,255,.2);
+}
