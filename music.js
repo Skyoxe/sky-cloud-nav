@@ -1,9 +1,9 @@
 /* ============================================================
- * Sky·光遇 · 背景音乐（跨页面无缝续播）20261207z
- * 首页与教程页共用：同一时刻只有一个页面发声；切页精确接力、进度连续、
- * 不从头重播；点头像暂停/继续；进入即播。
- * 本版修复：新标签页打开教程时，先等音频就绪并定位到续播点后再出声，
- *           杜绝「先从头响一下、再跳过去」的重新播放感。
+ * Sky·光遇 · 背景音乐（跨页面无缝续播）20261208a
+ * 首页与教程页共用。
+ * 核心：教程页由首页 target=_blank 打开，直接复用首页那个正在播放的
+ *       <audio>，声音始终来自同一个流——不重新加载、不从头、不中断。
+ * 独立打开教程页（无 opener）时回退为本地播放 + 共享进度续播。
  * ============================================================ */
 (function () {
   "use strict";
@@ -19,6 +19,8 @@
 
   let starting = false;   /* 接管流程进行中，防重入 */
   let armed = false;      /* 自动播放被拦截，等首次交互重试 */
+  let sharedAudio = null; /* 复用模式下指向首页正在播放的 <audio> */
+  let shareTimer = 0;
 
   /* ---------- 头像 UI ---------- */
   function syncUI() {
@@ -44,7 +46,6 @@
   function dur() {
     return (isFinite(audio.duration) && audio.duration > 0) ? audio.duration : 0;
   }
-  /* 目标进度：duration 未知时保留已存 t，绝不返回 0（避免从头重播） */
   function calcTarget() {
     const s = read();
     let t = Number(s.t) || 0;
@@ -56,28 +57,20 @@
   }
   function pauseLocal() { if (!audio.paused) audio.pause(); syncUI(); }
 
-  /* ---------- 播放控制 ---------- */
+  /* ---------- 播放控制（本地音频，独立打开/无 opener 时使用） ---------- */
   function doHost(force) {
     if (starting) return;
     const s = read();
     if (s.userPaused && !force) { pauseLocal(); return; }
-
-    /* 尽早通知其它页让位，避免两页同时出声造成卡顿 */
     if (bc) bc.postMessage({ type: "host", tab: tabId, owner: tabId });
 
     starting = true;
     const target = calcTarget();
-
-    /* 先写共享进度（用理论值，不依赖音频异步状态） */
     write({ playing: true, userPaused: false, owner: tabId, t: target });
 
-    /* 关键：在出声之前把进度定位到续播点。
-       若音频元数据尚未就绪，先等就绪再定位再播；
-       这样绝不会「先从头响一下再跳过去」，即不会再有重新播放感。 */
     const launch = () => {
-      let d = dur();
-      let want = d > 0 ? (target % d) : target;
-      /* seek 到续播点；等 seeked 再 play，确保从正确位置出声 */
+      const d = dur();
+      const want = d > 0 ? (target % d) : target;
       let started = false;
       const begin = () => {
         if (started) return;
@@ -95,7 +88,7 @@
       if (d > 0 && Math.abs(audio.currentTime - want) > 0.25) {
         audio.addEventListener("seeked", begin);
         try { audio.currentTime = want; } catch (_) { begin(); return; }
-        var seekTimer = setTimeout(begin, 700); /* seeked 丢失兜底 */
+        var seekTimer = setTimeout(begin, 700);
       } else {
         begin();
       }
@@ -104,7 +97,6 @@
     if (dur() > 0) {
       launch();
     } else {
-      /* 元数据未就绪：等它就绪（新标签页首次加载，同源音频通常很快） */
       let done = false;
       const go = () => {
         if (done) return;
@@ -116,7 +108,7 @@
       };
       audio.addEventListener("loadedmetadata", go);
       audio.addEventListener("canplay", go);
-      var loadTimer = setTimeout(go, 4000); /* 极端兜底，避免永久等待 */
+      var loadTimer = setTimeout(go, 4000);
       try { audio.load(); } catch (_) {}
     }
   }
@@ -135,12 +127,13 @@
   }
   function toggle() { if (audio.paused) resume(); else pause(); }
 
-  /* ---------- 跨页协调 ---------- */
+  /* ---------- 跨页协调（本地播放模式） ---------- */
   if (bc) {
     bc.onmessage = (e) => {
+      if (sharedAudio) return; /* 复用模式不参与本地协调 */
       const m = e.data || {};
       if (m.type === "host" && m.tab !== tabId) {
-        pauseLocal();                       /* 立即让位，不等延迟 */
+        pauseLocal();
       } else if (m.type === "pause") {
         write({ userPaused: true, playing: false });
         pauseLocal();
@@ -150,6 +143,7 @@
     };
   }
   window.addEventListener("storage", (e) => {
+    if (sharedAudio) return;
     if (e.key !== KEY || !e.newValue) return;
     try {
       const s = JSON.parse(e.newValue);
@@ -158,35 +152,83 @@
     } catch (_) {}
   });
 
-  /* 页面卸载：立刻保存进度，并停掉本页音频，避免两页同时出声 */
   window.addEventListener("pagehide", () => {
     write({ t: calcTarget(), playing: !read().userPaused, owner: tabId });
     pauseLocal();
   });
-
   document.addEventListener("visibilitychange", () => {
+    if (sharedAudio) return;
     if (document.hidden) pauseLocal();
     else if (!read().userPaused) host();
   });
-  window.addEventListener("focus", () => { if (audio.paused && !read().userPaused) host(); });
+  window.addEventListener("focus", () => {
+    if (sharedAudio) return;
+    if (audio.paused && !read().userPaused) host();
+  });
 
-  /* 只有当前 owner 写进度，用理论进度避免 seek 期间读到旧值写回 */
   setInterval(() => {
+    if (sharedAudio) return;
     if (read().owner === tabId && !audio.paused) {
       write({ t: calcTarget(), playing: true, userPaused: false });
     }
   }, 1000);
 
-  /* 自动播放被拦截：首次点击任意处恢复 */
   document.addEventListener("pointerdown", () => {
+    if (sharedAudio) return;
     if (armed && audio.paused && !read().userPaused) { armed = false; host(true); }
   });
-
   if (avatar) avatar.addEventListener("click", (e) => { e.stopPropagation(); toggle(); });
 
-  /* 教程页无进入按钮：立即接管；首页由进入主屏触发 */
-  if (!document.getElementById("enterBtn")) host();
-  else syncUI();
+  /* ============================================================
+   * 复用首页音频：教程页「不重播」的核心
+   * ============================================================ */
+  function isHomeAudio(a) {
+    try { return a && a.tagName === "AUDIO" && a.id === "bgm" && a.src; }
+    catch (_) { return false; }
+  }
+
+  /* opener 音频不可用时，回退：用本地音频接着共享进度播 */
+  function fallbackToLocal() {
+    sharedAudio = null;
+    clearInterval(shareTimer);
+    write({ owner: tabId, t: calcTarget(), playing: true, userPaused: false });
+    if (bc) bc.postMessage({ type: "host", tab: tabId, owner: tabId });
+    host(true);
+  }
+
+  function tryShareHomeAudio() {
+    /* 只有教程页（无 enterBtn）尝试复用；首页不复用别人 */
+    if (document.getElementById("enterBtn")) return false;
+    let home = null;
+    try { home = window.opener; } catch (_) { home = null; }
+    if (!home || home.closed) return false;
+    let oa = null;
+    try { oa = home.document && home.document.getElementById("bgm"); } catch (_) { oa = null; }
+    if (!isHomeAudio(oa)) return false;
+    /* 首页音频必须正在播放才复用；否则本地播放（尊重用户的暂停状态） */
+    try { if (oa.paused) return false; } catch (_) { return false; }
+
+    sharedAudio = oa;                    /* 直接引用首页的音频元素 */
+    try { audio.pause(); } catch (_) {}  /* 自己的音频静音暂停，避免两份声音 */
+    audio.muted = true;
+
+    /* 每 500ms 监控：首页音频停了/页面关了 → 本地接管，声音不中断太久 */
+    clearInterval(shareTimer);
+    shareTimer = setInterval(() => {
+      let alive = false;
+      try {
+        alive = !!(sharedAudio && home && !home.closed && !sharedAudio.paused);
+      } catch (_) { alive = false; }
+      if (!alive) fallbackToLocal();
+    }, 500);
+    return true;
+  }
+
+  /* 启动：教程页优先复用首页音频；否则本地播放 */
+  if (!tryShareHomeAudio()) {
+    if (!document.getElementById("enterBtn")) host();
+    else syncUI();
+  }
 
   window.SkyMusic = { host, pause, resume, toggle, syncUI };
 })();
