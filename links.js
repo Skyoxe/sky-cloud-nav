@@ -29,11 +29,12 @@ const SITE = {
   // 加入Q群按钮：点一下直接跳转 QQ 群聊邀请链接（新标签页打开）
   qqGroupUrl: "https://qun.qq.com/universal-share/share?ac=1&authKey=s53HTpqHUWHwZuoRWHf%2BhS9eOIxFsiKpv%2FXh3ImLVvyh%2F0%2FcPOB9STBtEMEMGLDt&busi_data=eyJncm91cENvZGUiOiIxMTM3NjU4NDUzIiwidG9rZW4iOiJ3cDVFWTNheVF0UjRFbUg0OTJ2M3gxb0dMbWkyMFI2Q1FKdDY5L1ozWjZZaUVFVUVzUTMrYzY5UnRRamN6MWFvIiwidWluIjoiMTE0NzgxNDA4MCJ9&data=AS0adDx_l-wUJt-rmAdl1i5ywmXzJbOK9ceyHCrMFZkGhQbLYYMaQYzoYzCz3Vr-EnFuFsVYtcHzL74cn2cmTw&svctype=4&tempid=h5_group_info",
 
-  // 教程按钮：点一下在新标签页打开独立的教程页面（页面里放教程视频）
-  tutorialUrl: "tutorial.html?v=20261208h",
+  // 教程按钮：点一下在首页内嵌打开独立的教程页面（页面里放教程视频）
+  tutorialUrl: "tutorial.html?v=20261208i",
 
-  // 超自然按钮：点一下直接打开 UC 网盘分享页（新标签页）
-  supernaturalUrl: "https://drive.uc.cn/s/62964c058e754?public=1",
+  // 超自然按钮：点一下在首页内嵌打开独立的「超自然」页面
+  // （和教程同款：音乐由首页延续，返回可收起；页面内放一张 UC 网盘下载卡片）
+  supernaturalUrl: "supernatural.html?v=20261208i",
 
   // 备用：频道二维码弹窗配置。当前按钮已改为直接跳链接，暂不显示；
   // 想恢复弹窗，把下面 BUTTON_GROUPS 里「加入频道」的 action 改回 "qr" 即可。
@@ -68,7 +69,7 @@ const REWARD = {
  *     "go:about"        平滑滚动到关于区（备用，当前界面已移除此按钮）
  *     "copy"            复制本站网址（备用，当前界面已移除此按钮）
  *     "tutorial"        打开上面的教程页面（新标签页）
- *     "supernatural"    打开上面的超自然 UC 网盘链接（新标签页）
+ *     "supernatural"    在首页内嵌打开上面的「超自然」独立页面（音乐延续）
  *   icon 可选：channel / qq / download / link / info / heart / star / play
  * ------------------------------------------------------------ */
 const BUTTON_GROUPS = [
