@@ -64,9 +64,8 @@
           return `<a href="${esc(SITE.qqGroupUrl)}" style="${jVar}" target="_blank" rel="noopener noreferrer">${body}</a>`;
         }
         if (btn.action === "supernatural") {
-          /* 超自然按钮：和教程同款，在首页内嵌 iframe 打开独立页面。
-             音频宿主始终是首页，切换不销毁、不重播、不中断 */
-          return `<a href="${esc(SITE.supernaturalUrl)}" style="${jVar}" data-tutorial="1">${body}</a>`;
+          /* 超自然按钮：新标签页打开独立的超自然页面，页内放 UC 网盘下载卡片 */
+          return `<a href="${esc(SITE.supernaturalUrl)}" style="${jVar}" target="_blank" rel="noopener noreferrer">${body}</a>`;
         }
         if (btn.action === "tutorial") {
           /* 教程在当前页面内嵌 iframe 打开：音频宿主始终是首页，
