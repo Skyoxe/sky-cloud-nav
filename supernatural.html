@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1a1a2e">
+<meta name="description" content="Sky·光遇 · 超自然专属资源">
+<title>Sky·光遇 · 超自然</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<style>
+:root{
+  --bg:#1a1a2e; --text:#fff; --muted:rgba(255,255,255,.58);
+  --glass:rgba(255,255,255,.05); --glass-strong:rgba(255,255,255,.09);
+  --border:rgba(255,255,255,.11);
+  --ease-out:cubic-bezier(.22,1,.36,1);
+  --spring:cubic-bezier(.34,1.56,.64,1);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{color-scheme:dark}
+/* ===== 果冻动效 ===== */
+@keyframes jelly-in{
+  0%{opacity:0;transform:translateY(26px) scale(.72,.86)}
+  45%{opacity:1;transform:translateY(-6px) scale(1.06,.94)}
+  70%{transform:translateY(2px) scale(.97,1.03)}
+  86%{transform:translateY(-1px) scale(1.02,.99)}
+  100%{opacity:1;transform:translateY(0) scale(1)}
+}
+@keyframes jelly-press{
+  0%{transform:scale(1,1)}
+  30%{transform:scale(1.09,.86)}
+  55%{transform:scale(.9,1.12)}
+  75%{transform:scale(1.04,.97)}
+  100%{transform:scale(1,1)}
+}
+body{
+  min-height:100vh; background:var(--bg); color:var(--text);
+  font-family:"Outfit","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased;
+  touch-action:manipulation;
+  -webkit-tap-highlight-color:transparent;
+  padding:max(28px,env(safe-area-inset-top)) 20px calc(56px + max(34px, env(safe-area-inset-bottom)));
+}
+/* 静态光晕：无动画模糊，滚动/点击不掉帧 */
+body::before{
+  content:""; position:fixed; inset:0; z-index:-1; pointer-events:none;
+  background:
+    radial-gradient(ellipse 55% 40% at 12% 0%, rgba(74,144,217,.16), transparent 70%),
+    radial-gradient(ellipse 50% 40% at 88% 8%, rgba(123,104,238,.18), transparent 70%),
+    radial-gradient(ellipse 60% 40% at 50% 100%, rgba(255,107,170,.08), transparent 70%);
+}
+.wrap{max-width:520px;margin:0 auto}
+.top{margin-bottom:46px}
+.back{
+  display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:999px;
+  background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.11);color:var(--text);
+  text-decoration:none;font-size:14px;transition:background .2s,border-color .2s;
+  -webkit-tap-highlight-color:transparent;touch-action:manipulation;
+}
+.back:hover{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.22)}
+.back:active{animation:jelly-press .42s ease-out}
+.back svg{width:16px;height:16px}
+.hero{text-align:center;margin-bottom:40px}
+.hero h1{
+  font-size:clamp(2.2rem,7vw,3.6rem);letter-spacing:.02em;line-height:1.15;
+  background:linear-gradient(100deg,#fff 10%,#e6c9ff 55%,#ffb46b 95%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.hero p{margin-top:12px;color:var(--muted);font-size:clamp(.9rem,2.5vw,1.05rem)}
+
+/* ===== 下载卡片：与首页「网盘下载」UC 卡片同款 ===== */
+.download-card{
+  display:flex;align-items:center;gap:12px;width:100%;
+  padding:18px 18px;border-radius:18px;
+  border:1px solid var(--border);
+  background:rgba(38,38,72,.62);
+  color:var(--text);text-decoration:none;text-align:left;cursor:pointer;
+  transform-origin:center center;
+  animation:jelly-in .78s cubic-bezier(.22,.9,.3,1.2) backwards;
+  box-shadow:0 12px 40px rgba(0,0,0,.18);
+  -webkit-tap-highlight-color:transparent;touch-action:manipulation;
+  transition:transform .38s var(--spring),background .25s,border-color .25s,box-shadow .3s;
+}
+.download-card:hover{
+  transform:translateY(-4px);
+  background:rgba(52,52,92,.78);border-color:rgba(255,255,255,.26);
+  box-shadow:0 18px 46px rgba(0,0,0,.26),0 0 0 1px rgba(255,196,107,.12);
+}
+.download-card.tapped{animation:none!important}
+.download-card:active{transform:scale(.97);transition-duration:.08s}
+.download-badge{
+  position:relative;isolation:isolate;
+  width:48px;height:48px;border-radius:15px;display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;overflow:hidden;color:#fff;
+  border:1px solid rgba(255,255,255,.34);
+  background:
+    linear-gradient(150deg,rgba(255,255,255,.38) 0%,rgba(255,255,255,.06) 34%,transparent 58%),
+    linear-gradient(160deg,transparent 28%,rgba(0,0,0,.32) 100%),
+    linear-gradient(145deg,var(--c1,#FFC46B) 0%,var(--c2,#EE5A0C) 88%);
+  box-shadow:
+    inset 0 1px 1px rgba(255,255,255,.55),
+    inset 0 -5px 10px rgba(0,0,0,.2),
+    0 4px 12px -3px var(--glow,rgba(255,196,107,.42)),
+    0 3px 8px rgba(0,0,0,.3);
+  transition:transform .4s var(--spring),box-shadow .4s var(--spring);
+}
+.download-badge::before{
+  content:"";position:absolute;inset:-45% -65%;z-index:0;pointer-events:none;
+  background:linear-gradient(115deg,transparent 34%,rgba(255,255,255,.3) 46%,rgba(255,255,255,.06) 57%,transparent 67%);
+  transform:translateX(-24%);transition:transform .6s var(--ease-out);
+}
+.download-badge::after{
+  content:"";position:absolute;left:14%;right:14%;bottom:-8px;height:16px;border-radius:50%;
+  pointer-events:none;opacity:.5;filter:blur(3px);
+  background:radial-gradient(ellipse at center,rgba(255,255,255,.55),transparent 70%);
+}
+.badge-label{
+  position:relative;z-index:1;font-size:.78rem;font-weight:700;letter-spacing:.01em;line-height:1;
+  text-shadow:0 1px 3px rgba(0,0,0,.5),0 0 8px rgba(0,0,0,.22);
+}
+.download-card:hover .download-badge{transform:translateY(-2px) rotate(-4deg) scale(1.05)}
+.download-card:hover .download-badge::before{transform:translateX(24%)}
+.download-info{flex:1;min-width:0;text-align:left}
+.download-name{display:block;font-size:1.02rem;font-weight:600}
+.download-note{display:block;font-size:.8rem;color:var(--muted);margin-top:4px}
+.download-arrow{flex-shrink:0;opacity:.5;transition:opacity .25s ease,transform .42s var(--spring)}
+.download-arrow svg{width:20px;height:20px}
+.download-card:hover .download-arrow{opacity:.95;transform:translate(4px,-3px) scale(1.12)}
+.tip{margin-top:22px;text-align:center;color:var(--muted);font-size:.8rem;line-height:1.7}
+@media(prefers-reduced-motion:reduce){
+  .download-card{animation:none!important;transition-duration:.01ms!important}
+  .download-card:hover .download-badge::before{transition:none}
+}
+a,button{-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
+a:focus,button:focus{outline:none}
+</style>
+</head>
+<body>
+<audio id="bgm" src="assets/bgm.m4a?v=20261208i" loop preload="auto" playsinline></audio>
+<div class="wrap">
+
+  <div class="top">
+    <a class="back" href="index.html?enter=1">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+      返回首页
+    </a>
+  </div>
+
+  <div class="hero">
+    <h1>超自然</h1>
+    <p>专属资源 · 一键直达</p>
+  </div>
+
+  <a class="download-card" href="https://drive.uc.cn/s/62964c058e754?public=1" target="_blank" rel="noopener noreferrer" style="--c1:#FFC46B;--c2:#EE5A0C;--glow:rgba(255,196,107,.42)">
+    <span class="download-badge"><span class="badge-label">UC</span></span>
+    <span class="download-info">
+      <span class="download-name">UC 网盘</span>
+      <span class="download-note">超自然专属资源 · 点击直达</span>
+    </span>
+    <span class="download-arrow">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M17 7H8M17 7v9"/></svg>
+    </span>
+  </a>
+
+  <p class="tip">点击卡片在新页面打开 UC 网盘分享页</p>
+
+</div>
+<script src="music.js?v=20261208i"></script>
+</body>
+</html>
