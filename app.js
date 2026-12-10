@@ -315,11 +315,15 @@
       <button type="button" class="qr-close" aria-label="关闭">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
       </button>
-      <img class="qr-img" alt="频道二维码">
+      <img class="qr-img" alt="二维码">
       <figcaption>
         <strong class="qr-name"></strong>
         <span class="qr-num"></span>
         <em></em>
+        <a class="qr-contact" href="#" target="_blank" rel="noopener noreferrer" hidden>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+          <span></span>
+        </a>
       </figcaption>
     </figure>`;
   document.body.append(modal);
@@ -338,9 +342,12 @@
       name: REWARD.name,
       num: REWARD.num,
       tip: REWARD.tip,
-      label: "微信赞赏码",
+      label: "收款码",
+      contact: REWARD.contact,
+      contactLabel: REWARD.contactLabel,
     },
   };
+  const qrContact = modal.querySelector(".qr-contact");
   function openQr(key) {
     const p = POPUPS[key] || POPUPS.channel;
     const dialog = modal.querySelector(".qr-dialog");
@@ -351,6 +358,14 @@
     modal.querySelector(".qr-name").textContent = p.name;
     modal.querySelector(".qr-num").textContent = p.num;
     modal.querySelector("em").textContent = p.tip;
+    /* 联系人按钮：只在配置了 contact 的弹窗（一对一包教会）显示 */
+    if (p.contact) {
+      qrContact.href = p.contact;
+      qrContact.querySelector("span").textContent = p.contactLabel || "联系我";
+      qrContact.hidden = false;
+    } else {
+      qrContact.hidden = true;
+    }
     modal.hidden = false;
     /* 强制重排后同步加类：不依赖 rAF，低帧率或后台恢复时弹窗也能立刻可点 */
     void modal.offsetWidth;
