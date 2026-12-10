@@ -30,11 +30,11 @@ const SITE = {
   qqGroupUrl: "https://qun.qq.com/universal-share/share?ac=1&authKey=s53HTpqHUWHwZuoRWHf%2BhS9eOIxFsiKpv%2FXh3ImLVvyh%2F0%2FcPOB9STBtEMEMGLDt&busi_data=eyJncm91cENvZGUiOiIxMTM3NjU4NDUzIiwidG9rZW4iOiJ3cDVFWTNheVF0UjRFbUg0OTJ2M3gxb0dMbWkyMFI2Q1FKdDY5L1ozWjZZaUVFVUVzUTMrYzY5UnRRamN6MWFvIiwidWluIjoiMTE0NzgxNDA4MCJ9&data=AS0adDx_l-wUJt-rmAdl1i5ywmXzJbOK9ceyHCrMFZkGhQbLYYMaQYzoYzCz3Vr-EnFuFsVYtcHzL74cn2cmTw&svctype=4&tempid=h5_group_info",
 
   // 教程按钮：点一下在首页内嵌打开独立的教程页面（页面里放教程视频）
-  tutorialUrl: "tutorial.html?v=20261208i",
+  tutorialUrl: "tutorial.html?v=20261210a",
 
   // 超自然按钮：点一下在首页内嵌打开独立的「超自然」页面
   // （和教程同款：音乐由首页延续，返回可收起；页面内放一张 UC 网盘下载卡片）
-  supernaturalUrl: "supernatural.html?v=20261208i",
+  supernaturalUrl: "supernatural.html?v=20261210a",
 
   // 备用：频道二维码弹窗配置。当前按钮已改为直接跳链接，暂不显示；
   // 想恢复弹窗，把下面 BUTTON_GROUPS 里「加入频道」的 action 改回 "qr" 即可。
@@ -45,17 +45,21 @@ const SITE = {
 };
 
 /* ------------------------------------------------------------
- * 打赏弹窗（点名片卡上的「打赏一下」按钮弹出）
- *   qr   赞赏码图片
- *   name 弹窗标题
- *   num  弹窗副标题
- *   tip  底部操作提示
+ * 一对一包教会弹窗（点名片卡上的「一对一包教会」按钮弹出）
+ *   qr            收款码图片
+ *   name          弹窗标题
+ *   num           弹窗副标题
+ *   contact       付款后联系人的链接（新标签页打开）
+ *   contactLabel  联系按钮上的文字
+ *   tip           底部操作提示
  * ------------------------------------------------------------ */
 const REWARD = {
-  name: "打赏一下",
-  num: "一毛两毛不嫌少，三块五块会更好",
-  qr: "assets/reward-qr-20261206.png",
-  tip: "长按或截图保存 · 打开微信「扫一扫」识别赞赏码",
+  name: "一对一包教会",
+  num: "收费 10 元 · 包教包会，学会为止",
+  qr: "assets/reward-qr-20261210.png",
+  contact: "https://qm.qq.com/q/DWyOdkBeKI",
+  contactLabel: "付款后点这里加我 QQ",
+  tip: "保存图片扫码付款 10 元 · 付款后点下方按钮加我，一对一教会",
 };
 
 /* ------------------------------------------------------------
@@ -64,7 +68,7 @@ const REWARD = {
  *     "channel"         打开上面的频道邀请链接（新标签页）
  *     "qqgroup"         打开上面的 QQ 群聊邀请链接（新标签页）
  *     "qr"              弹出频道二维码（备用）
- *     "reward"          弹出打赏赞赏码
+ *     "reward"          弹出「一对一包教会」收款码 + 联系人链接
  *     "go:downloads"    平滑滚动到网盘下载区
  *     "go:about"        平滑滚动到关于区（备用，当前界面已移除此按钮）
  *     "copy"            复制本站网址（备用，当前界面已移除此按钮）
@@ -82,7 +86,7 @@ const BUTTON_GROUPS = [
     { label: "超自然", icon: "star", action: "supernatural" },
   ],
   [{ label: "教程", icon: "play", action: "tutorial" }],
-  [{ label: "打赏一下", icon: "heart", action: "reward" }],
+  [{ label: "一对一包教会", icon: "heart", action: "reward" }],
 ];
 
 /* ------------------------------------------------------------
