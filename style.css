@@ -1142,7 +1142,7 @@ a:focus, button:focus, [role="button"]:focus { outline: none; }
 }
 
 /* ============================================================
- * 夏夏动效库手法轻量移植 20261226a
+ * 夏夏动效库手法轻量移植 20261226b
  * 折射高光(23-card-pricing) · 弹簧按压(29-button-slam/35-like-jelly)
  * 流光扫过(30-loading-ring) · 磁吸(01-rm11-04) · 弹窗果冻(26-switch-jelly)
  * 桌面指针跟随高光+磁吸；手机按下触点高光+滚动果冻弹入；零新增模糊层
@@ -1258,7 +1258,7 @@ a:focus, button:focus, [role="button"]:focus { outline: none; }
 }
 
 /* ============================================================
- * 真·液态玻璃 20261226a
+ * 真·液态玻璃 20261226b
  * 彩色折射描边 + 镜片厚度底反射 + 按压透镜放大 + 背景流动光晕
  * 不新增任何 backdrop-filter；折射靠渐变描边与高光，流动靠 transform
  * ============================================================ */
@@ -1357,7 +1357,7 @@ a:focus, button:focus, [role="button"]:focus { outline: none; }
 }
 
 /* ============================================================
- * 高刷流畅优化 20261226a（自适应 60/90/120Hz）
+ * 高刷流畅优化 20261226b（自适应 60/90/120Hz）
  * 目标：每一帧只剩 GPU 合成(transform/opacity)，零逐帧重绘(paint)
  *  1) 巨型光晕改静态彩色渐变，去掉常驻 transform 动画
  *  2) 头像波浪去 drop-shadow 滤镜与 stroke-width 呼吸，只留纯旋转
@@ -1436,3 +1436,123 @@ a:focus, button:focus, [role="button"]:focus { outline: none; }
 
 /* 折射亮斑位移时裁切在名片卡圆角内，避免高光溢出卡片边缘 */
 .card { overflow: hidden; }
+
+/* ============================================================
+ * 水滴果冻玻璃按钮 20261226b
+ * 更通透 + 水滴边缘彩虹色散折射 + 凸面弧光 + 苹果圆润大圆角
+ * 全部静态渐变/阴影，零新增逐帧重绘、零新增常驻动画、零新增模糊层
+ * ============================================================ */
+
+/* 苹果式圆润弧度：按钮更圆滑饱满 */
+.card-links a,
+.card-links button,
+.download-card { border-radius: 22px !important; }
+
+/* 水滴玻璃壳：超透底色 + 顶部凸面弧光 + 左右冷暖色散 + 底部厚度内反射 */
+.card-links a,
+.card-links button,
+.download-card,
+.enter-ring {
+  border-color: rgba(255, 255, 255, .34) !important;
+  background:
+    radial-gradient(130% 95% at 50% -26%, rgba(255, 255, 255, .36), transparent 60%),   /* 顶部凸面镜面弧光 */
+    linear-gradient(118deg, rgba(130, 205, 255, .20) 0%, rgba(255, 255, 255, .04) 46%, rgba(255, 150, 225, .20) 100%), /* 左右透光色散 */
+    linear-gradient(180deg, rgba(255, 255, 255, .09), rgba(255, 255, 255, .02)) !important;
+  box-shadow:
+    inset 0 1.5px 1px rgba(255, 255, 255, .68),       /* 上缘锐利高光 */
+    inset 0 -8px 18px rgba(168, 140, 255, .24),       /* 底部水润厚度反射 */
+    inset 2px 0 9px rgba(120, 205, 255, .28),         /* 左冷色折射 */
+    inset -2px 0 9px rgba(255, 145, 220, .28),        /* 右暖色折射 */
+    0 10px 26px -12px rgba(0, 0, 0, .62),
+    0 4px 16px -10px rgba(140, 120, 255, .36) !important;
+}
+
+/* 水滴边缘彩虹色散折射环（静态 conic-gradient + mask，一次绘制不重绘） */
+.card-links a::before,
+.card-links button::before,
+.download-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1.6px;
+  background: conic-gradient(from 210deg,
+    rgba(120, 205, 255, .85),
+    rgba(185, 150, 255, .55),
+    rgba(255, 150, 220, .82),
+    rgba(120, 235, 255, .58),
+    rgba(120, 205, 255, .85));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  pointer-events: none;
+  z-index: 2;
+  opacity: .92;
+}
+
+/* 触点/指针水滴镜面反光：更亮更集中，仍是纯 translate3d 位移、零重绘 */
+.card-links a::after,
+.card-links button::after,
+.download-card::after {
+  background: radial-gradient(circle at 50% 50%,
+    rgba(255, 255, 255, .56) 0%, rgba(200, 228, 255, .26) 36%, rgba(255, 175, 230, .10) 54%, transparent 72%) !important;
+  opacity: calc(var(--prox) * .9);
+}
+
+/* 按压：水滴被捏扁，高光与色散同时增强 */
+.card-links a:active,
+.card-links button:active,
+.download-card:active {
+  box-shadow:
+    inset 0 2px 2px rgba(255, 255, 255, .78),
+    inset 0 -9px 20px rgba(168, 140, 255, .34),
+    inset 3px 0 11px rgba(120, 205, 255, .38),
+    inset -3px 0 11px rgba(255, 145, 220, .38),
+    0 6px 18px -10px rgba(140, 120, 255, .55),
+    0 0 26px -6px rgba(168, 140, 255, .42) !important;
+}
+.enter.is-pressed .enter-ring {
+  box-shadow:
+    inset 0 2px 2px rgba(255, 255, 255, .8),
+    inset 0 -8px 18px rgba(168, 140, 255, .34),
+    inset 2px 0 10px rgba(120, 205, 255, .34),
+    inset -2px 0 10px rgba(255, 145, 220, .34),
+    0 0 30px rgba(168, 140, 255, .5) !important;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .card-links a:hover,
+  .card-links button:hover,
+  .download-card:hover {
+    box-shadow:
+      inset 0 2px 2px rgba(255, 255, 255, .76),
+      inset 0 -9px 20px rgba(168, 140, 255, .3),
+      inset 3px 0 11px rgba(120, 205, 255, .36),
+      inset -3px 0 11px rgba(255, 145, 220, .36),
+      0 18px 38px -16px rgba(123, 104, 238, .65),
+      0 0 26px -6px rgba(168, 140, 255, .38) !important;
+  }
+}
+
+/* 水滴精修：底色更透 + 底部聚光弧（水滴下缘的透镜锁边） */
+.card-links a,
+.card-links button,
+.download-card,
+.enter-ring {
+  background:
+    radial-gradient(140% 100% at 50% -30%, rgba(255, 255, 255, .40), transparent 58%),
+    linear-gradient(118deg, rgba(130, 205, 255, .17) 0%, rgba(255, 255, 255, .025) 46%, rgba(255, 150, 225, .17) 100%),
+    linear-gradient(180deg, rgba(255, 255, 255, .05), rgba(255, 255, 255, .01)) !important;
+  box-shadow:
+    inset 0 1.5px 1px rgba(255, 255, 255, .72),
+    inset 0 -2px 4px rgba(255, 255, 255, .40),       /* 水滴下缘聚光锁边 */
+    inset 0 -10px 20px rgba(168, 140, 255, .22),
+    inset 2px 0 10px rgba(120, 205, 255, .30),
+    inset -2px 0 10px rgba(255, 145, 220, .30),
+    0 10px 26px -12px rgba(0, 0, 0, .62),
+    0 4px 16px -10px rgba(140, 120, 255, .34) !important;
+}
+.card-links a::before,
+.card-links button::before,
+.download-card::before { padding: 2px; opacity: 1; }
