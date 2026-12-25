@@ -409,13 +409,15 @@
     else if (d.type === "sky-bgm-unduck") { try { window.SkyMusic.unduck(); } catch (_) {} }
   });
 
-  /* Q弹按压反馈：点过的按钮锁定入场动画，避免重播闪烁 */
+  /* Q弹按压反馈：点过的按钮锁定入场动画，避免重播闪烁；弹簧回弹 .52s */
   document.addEventListener("click", (e) => {
-    const el = e.target.closest(".card-links a, .card-links button, .download-card, .enter, .qr-close");
+    const el = e.target.closest(".card-links a, .card-links button, .download-card, .enter, .qr-close, .qr-contact");
     if (!el) return;
     el.classList.add("tapped");
+    el.classList.remove("is-pressed");
+    void el.offsetWidth; /* 重启弹簧动画，连续点击也有回弹 */
     el.classList.add("is-pressed");
-    setTimeout(() => el.classList.remove("is-pressed"), 420);
+    setTimeout(() => el.classList.remove("is-pressed"), 540);
   });
 
   /* 统一事件委托 */
