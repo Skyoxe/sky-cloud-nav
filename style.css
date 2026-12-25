@@ -1140,3 +1140,102 @@ a:focus, button:focus, [role="button"]:focus { outline: none; }
 .card-links a, .card-links button, .download-card, .enter-ring {
   will-change: transform;
 }
+
+/* ============================================================
+ * 夏夏动效库手法轻量移植 20261225a
+ * 折射高光(23-card-pricing) · 弹簧按压(29-button-slam/35-like-jelly)
+ * 流光扫过(30-loading-ring) · 磁吸(01-rm11-04) · 弹窗果冻(26-switch-jelly)
+ * 指针类效果仅桌面精确指针启用；手机零常驻动画、零新增模糊层
+ * ============================================================ */
+:root {
+  --mx: 18%;
+  --my: 0%;
+  --prox: .55;
+  --magx: 0px;
+  --magy: 0px;
+}
+
+/* 1) 液态玻璃折射高光：指针跟随的柔和亮斑 + 边框随接近度增亮 */
+.card::after {
+  background: radial-gradient(260px 180px at var(--mx) var(--my), rgba(255, 255, 255, .2), transparent 72%);
+  opacity: var(--prox);
+}
+.download-card { position: relative; overflow: hidden; }
+.download-card::after,
+.card-links a::after,
+.card-links button::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 0;
+  background: radial-gradient(230px 160px at var(--mx) var(--my), rgba(255, 255, 255, .22), transparent 72%);
+  opacity: var(--prox);
+}
+.download-card > *,
+.card-links a > *,
+.card-links button > * { position: relative; z-index: 1; }
+.card-links a,
+.card-links button { position: relative; overflow: hidden; }
+.download-card.is-glint { border-color: rgba(168, 140, 255, .44); }
+.card-links a.is-glint,
+.card-links button.is-glint { border-color: rgba(236, 72, 153, .44); }
+
+/* 3) 磁吸：指针靠近时按钮轻微跟随，和悬停变换叠加（仅桌面生效） */
+@media (hover: hover) and (pointer: fine) {
+  .card-links a:hover,
+  .card-links button:hover {
+    transform: translate3d(var(--magx), calc(-5px + var(--magy)), 0) scale(1.02, .98);
+  }
+  .download-card:hover {
+    transform: translate3d(var(--magx), calc(-6px + var(--magy)), 0) scale(1.012, .99);
+  }
+  .qr-contact::before {
+    content: "";
+    position: absolute;
+    inset: -60% -80%;
+    z-index: 0;
+    pointer-events: none;
+    background: linear-gradient(115deg, transparent 38%, rgba(255, 255, 255, .38) 48%, rgba(255, 255, 255, .08) 56%, transparent 65%);
+    transform: translateX(-35%);
+    transition: transform .7s var(--ease-out);
+  }
+  .qr-contact:hover::before { transform: translateX(35%); }
+  .qr-contact > * { position: relative; z-index: 1; }
+}
+.qr-contact { position: relative; overflow: hidden; }
+
+/* 2) 果冻弹簧按压：阻尼弹簧多段回弹，比简单缩放更 Q（手机也生效） */
+@keyframes jelly-press {
+  0%   { transform: scale(1, 1); }
+  18%  { transform: scale(.90, 1.10); }
+  36%  { transform: scale(1.06, .95); }
+  54%  { transform: scale(.97, 1.03); }
+  72%  { transform: scale(1.02, .99); }
+  86%  { transform: scale(.995, 1.005); }
+  100% { transform: scale(1, 1); }
+}
+.enter.is-pressed .enter-ring { animation: jelly-press .52s var(--spring); }
+.card-links a.is-pressed,
+.card-links button.is-pressed,
+.download-card.is-pressed,
+.qr-contact.is-pressed,
+.qr-close.is-pressed { animation: jelly-press .52s var(--spring); }
+
+/* 4) 弹窗果冻弹入：过冲回弹 + 轻微摆动（源自果冻开关弹性曲线） */
+@keyframes qr-jelly-in {
+  0%   { opacity: 0; transform: translateY(26px) scale(.76, .84) rotate(-1.6deg); }
+  42%  { opacity: 1; transform: translateY(-8px) scale(1.05, .95) rotate(.8deg); }
+  64%  { transform: translateY(4px) scale(.98, 1.02) rotate(-.4deg); }
+  82%  { transform: translateY(-2px) scale(1.01, .995); }
+  100% { opacity: 1; transform: none; }
+}
+.qr-modal.is-open .qr-dialog { animation: qr-jelly-in .56s var(--spring); }
+
+/* 手机端：指针高光保持静态、磁吸与流光不启用，按压果冻与弹窗果冻保留 */
+@media (hover: none) {
+  .card-links a:hover,
+  .card-links button:hover,
+  .download-card:hover { transform: none; }
+}
