@@ -1142,7 +1142,7 @@ a:focus, button:focus, [role="button"]:focus { outline: none; }
 }
 
 /* ============================================================
- * 夏夏动效库手法轻量移植 20261226d
+ * 夏夏动效库手法轻量移植 20261226e
  * 折射高光(23-card-pricing) · 弹簧按压(29-button-slam/35-like-jelly)
  * 流光扫过(30-loading-ring) · 磁吸(01-rm11-04) · 弹窗果冻(26-switch-jelly)
  * 桌面指针跟随高光+磁吸；手机按下触点高光+滚动果冻弹入；零新增模糊层
@@ -1258,7 +1258,7 @@ a:focus, button:focus, [role="button"]:focus { outline: none; }
 }
 
 /* ============================================================
- * 真·液态玻璃 20261226d
+ * 真·液态玻璃 20261226e
  * 彩色折射描边 + 镜片厚度底反射 + 按压透镜放大 + 背景流动光晕
  * 不新增任何 backdrop-filter；折射靠渐变描边与高光，流动靠 transform
  * ============================================================ */
@@ -1357,7 +1357,7 @@ a:focus, button:focus, [role="button"]:focus { outline: none; }
 }
 
 /* ============================================================
- * 高刷流畅优化 20261226d（自适应 60/90/120Hz）
+ * 高刷流畅优化 20261226e（自适应 60/90/120Hz）
  * 目标：每一帧只剩 GPU 合成(transform/opacity)，零逐帧重绘(paint)
  *  1) 巨型光晕改静态彩色渐变，去掉常驻 transform 动画
  *  2) 头像波浪去 drop-shadow 滤镜与 stroke-width 呼吸，只留纯旋转
@@ -1438,7 +1438,7 @@ a:focus, button:focus, [role="button"]:focus { outline: none; }
 .card { overflow: hidden; }
 
 /* ============================================================
- * 水滴果冻玻璃按钮 20261226d
+ * 水滴果冻玻璃按钮 20261226e
  * 更通透 + 水滴边缘彩虹色散折射 + 凸面弧光 + 苹果圆润大圆角
  * 全部静态渐变/阴影，零新增逐帧重绘、零新增常驻动画、零新增模糊层
  * ============================================================ */
@@ -1558,7 +1558,7 @@ a:focus, button:focus, [role="button"]:focus { outline: none; }
 .download-card::before { padding: 2px; opacity: 1; }
 
 /* ============================================================
- * 真·水滴折射按钮 20261226d
+ * 真·水滴折射按钮 20261226e
  * 按钮彻底透明，透出背后彩色光斑；边缘一圈光学色散折射贴图
  * （球面折射弯折 + RGB 色散 + 全内反射亮环 + 顶部弧光/底部焦散）
  * 静态贴图，零逐帧重绘、零滤镜、零常驻动画，保持 60/90/120Hz 流畅
@@ -1598,12 +1598,16 @@ a:focus, button:focus, [role="button"]:focus { outline: none; }
   inset: 0;
   border-radius: inherit;
   padding: 0;
-  background: url("assets/drop-lens.png?v=20261226d") center / 100% 100% no-repeat;
+  background: url("assets/drop-lens.png?v=20261226e") center / 100% 100% no-repeat;
   -webkit-mask: none;
   mask: none;
   opacity: 1;
   pointer-events: none;
   z-index: 0;
+}
+/* 并排半宽按钮用匹配比例的折射贴图，圆角与边框厚度均匀 */
+.card-links li.row-pair > *::before {
+  background: url("assets/drop-lens-pair.png?v=20261226e") center / 100% 100% no-repeat;
 }
 /* 按压时折射环增亮（水滴被捏，色散增强） */
 .card-links a:active::before,
