@@ -1142,23 +1142,26 @@ a:focus, button:focus, [role="button"]:focus { outline: none; }
 }
 
 /* ============================================================
- * 夏夏动效库手法轻量移植 20261225a
+ * 夏夏动效库手法轻量移植 20261225b
  * 折射高光(23-card-pricing) · 弹簧按压(29-button-slam/35-like-jelly)
  * 流光扫过(30-loading-ring) · 磁吸(01-rm11-04) · 弹窗果冻(26-switch-jelly)
- * 指针类效果仅桌面精确指针启用；手机零常驻动画、零新增模糊层
+ * 桌面指针跟随高光+磁吸；手机按下触点高光+滚动果冻弹入；零新增模糊层
  * ============================================================ */
 :root {
   --mx: 18%;
   --my: 0%;
-  --prox: .55;
+  --prox: .45;
   --magx: 0px;
   --magy: 0px;
 }
 
-/* 1) 液态玻璃折射高光：指针跟随的柔和亮斑 + 边框随接近度增亮 */
+/* 1) 液态玻璃折射高光：柔和亮斑跟随指针/触点，边框随接近度增亮 */
 .card::after {
-  background: radial-gradient(260px 180px at var(--mx) var(--my), rgba(255, 255, 255, .2), transparent 72%);
+  background:
+    radial-gradient(260px 180px at var(--mx) var(--my), rgba(255, 255, 255, .34), transparent 72%),
+    radial-gradient(200px 130px at 18% 0%, rgba(255, 255, 255, .13), transparent 72%);
   opacity: var(--prox);
+  transition: opacity .32s ease;
 }
 .download-card { position: relative; overflow: hidden; }
 .download-card::after,
@@ -1170,8 +1173,9 @@ a:focus, button:focus, [role="button"]:focus { outline: none; }
   border-radius: inherit;
   pointer-events: none;
   z-index: 0;
-  background: radial-gradient(230px 160px at var(--mx) var(--my), rgba(255, 255, 255, .22), transparent 72%);
+  background: radial-gradient(230px 160px at var(--mx) var(--my), rgba(255, 255, 255, .36), transparent 72%);
   opacity: var(--prox);
+  transition: opacity .32s ease;
 }
 .download-card > *,
 .card-links a > *,
@@ -1238,4 +1242,17 @@ a:focus, button:focus, [role="button"]:focus { outline: none; }
   .card-links a:hover,
   .card-links button:hover,
   .download-card:hover { transform: none; }
+}
+
+/* 5) 滚动进入视口的果冻弹入：手机往下滑时卡片/提示条逐个弹出来 */
+@keyframes reveal-jelly {
+  0%   { opacity: 0; transform: translateY(26px) scale(.96, .92); }
+  52%  { opacity: 1; transform: translateY(-6px) scale(1.02, .99); }
+  76%  { transform: translateY(3px) scale(.99, 1.01); }
+  100% { opacity: 1; transform: none; }
+}
+.main.is-visible .notice.reveal-in,
+.main.is-visible .download-card.reveal-in,
+.main.is-visible .about.reveal-in {
+  animation: reveal-jelly .62s var(--spring) 0s both;
 }
