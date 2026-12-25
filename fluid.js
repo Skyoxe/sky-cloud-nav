@@ -67,6 +67,8 @@ if (!webglOK || reduceMotion) {
   window.__fluidSplat = function () {};
   return;
 }
+/* 缓存 DPR 上限，避免每帧 resizeCanvas 重复跑 isMobile() 正则（isMobile 为函数声明，已提升） */
+const PIXEL_RATIO_CAP = isMobile() ? 1.25 : 2;
 resizeCanvas();
 
 function pointerPrototype() {
@@ -992,6 +994,9 @@ function updateKeywords() {
 }
 
 let lastUpdateTime = Date.now();
+let lastRenderTime = 0;
+/* 高刷屏(90/120Hz)节流：流体背景约 60fps 即可，省一半 GPU 让点击/切换更跟手 */
+const MIN_FRAME_MS = 15;
 let colorUpdateTimer = 0.0;
 
 const changeColor = () => {
@@ -1023,6 +1028,13 @@ let animationID = null
 
 function update(first) {
 	if (window.__fluidStopped) { animationID = null; return; }
+	/* 高刷屏节流到约 60fps：跳过过密的帧，避免 GPU 抢占主线程导致点击延迟 */
+	const now = performance.now();
+	if (now - lastRenderTime < MIN_FRAME_MS) {
+		animationID = requestAnimationFrame(update);
+		return;
+	}
+	lastRenderTime = now;
 	const dt = calcDeltaTime();
 	if (resizeCanvas())
 		initFramebuffers();
@@ -1453,9 +1465,8 @@ function getTextureScale(texture, width, height) {
 
 function scaleByPixelRatio(input) {
 	/* 手机 DPR 常为 3，不设上限会把画布撑到 1170x2532，每帧全屏 blit 极耗 GPU。
-	   手机封顶 1.5、桌面封顶 2；指针坐标也走这里，缩放保持一致 */
-	const cap = isMobile() ? 1.25 : 2;
-	let pixelRatio = Math.min(window.devicePixelRatio || 1, cap);
+	   手机封顶 1.25、桌面封顶 2；指针坐标也走这里，缩放保持一致 */
+	let pixelRatio = Math.min(window.devicePixelRatio || 1, PIXEL_RATIO_CAP);
 	return Math.floor(input * pixelRatio);
 }
 
