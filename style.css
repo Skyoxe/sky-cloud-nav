@@ -1142,7 +1142,7 @@ a:focus, button:focus, [role="button"]:focus { outline: none; }
 }
 
 /* ============================================================
- * 夏夏动效库手法轻量移植 20261225b
+ * 夏夏动效库手法轻量移植 20261225c
  * 折射高光(23-card-pricing) · 弹簧按压(29-button-slam/35-like-jelly)
  * 流光扫过(30-loading-ring) · 磁吸(01-rm11-04) · 弹窗果冻(26-switch-jelly)
  * 桌面指针跟随高光+磁吸；手机按下触点高光+滚动果冻弹入；零新增模糊层
@@ -1255,4 +1255,103 @@ a:focus, button:focus, [role="button"]:focus { outline: none; }
 .main.is-visible .download-card.reveal-in,
 .main.is-visible .about.reveal-in {
   animation: reveal-jelly .62s var(--spring) 0s both;
+}
+
+/* ============================================================
+ * 真·液态玻璃 20261225c
+ * 彩色折射描边 + 镜片厚度底反射 + 按压透镜放大 + 背景流动光晕
+ * 不新增任何 backdrop-filter；折射靠渐变描边与高光，流动靠 transform
+ * ============================================================ */
+
+/* ---- 背景流动光晕：软边径向渐变，只做 transform 位移，合成层零重绘 ---- */
+.ambient-glow {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  overflow: hidden;
+}
+.glow-orb {
+  position: absolute;
+  border-radius: 50%;
+  will-change: transform;
+  opacity: .7;
+}
+.orb-a {
+  width: 78vmax; height: 78vmax; left: -28vmax; top: -26vmax;
+  background: radial-gradient(circle, rgba(74, 144, 217, .48) 0%, rgba(74, 144, 217, .16) 42%, transparent 70%);
+  animation: orb-drift-a 22s ease-in-out infinite alternate;
+}
+.orb-b {
+  width: 72vmax; height: 72vmax; right: -26vmax; top: -18vmax;
+  background: radial-gradient(circle, rgba(168, 85, 247, .46) 0%, rgba(168, 85, 247, .14) 42%, transparent 70%);
+  animation: orb-drift-b 26s ease-in-out infinite alternate;
+}
+.orb-c {
+  width: 82vmax; height: 82vmax; left: 8vmax; bottom: -44vmax;
+  background: radial-gradient(circle, rgba(236, 72, 153, .34) 0%, rgba(56, 189, 248, .22) 45%, transparent 70%);
+  animation: orb-drift-c 30s ease-in-out infinite alternate;
+}
+@keyframes orb-drift-a { 0% { transform: translate3d(0, 0, 0) scale(1); } 100% { transform: translate3d(14vmax, 10vmax, 0) scale(1.12); } }
+@keyframes orb-drift-b { 0% { transform: translate3d(0, 0, 0) scale(1.08); } 100% { transform: translate3d(-12vmax, 14vmax, 0) scale(.94); } }
+@keyframes orb-drift-c { 0% { transform: translate3d(0, 0, 0) scale(1); } 100% { transform: translate3d(10vmax, -12vmax, 0) scale(1.1); } }
+/* 内容层在光晕之上 */
+.card-wrap, .notice-wrap, .downloads, .about, .site-footer { z-index: 2; }
+
+/* ---- 通用液态玻璃壳：彩色折射描边 + 顶部高光 + 镜片厚度底反射 ---- */
+/* 用 border 渐变模拟色散折射边：冷紫→粉→青，随角度变化 */
+.card::before,
+.download-card,
+.card-links a,
+.card-links button,
+.enter-ring {
+  border-color: rgba(255, 255, 255, .28) !important;
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, .42),      /* 镜片上缘高光 */
+    inset 1px 0 0 rgba(168, 200, 255, .22),        /* 左侧冷色折射 */
+    inset -1px 0 0 rgba(255, 150, 220, .22),       /* 右侧暖色折射 */
+    inset 0 -3px 10px rgba(255, 255, 255, .14),    /* 底部厚度反射 */
+    0 12px 32px -14px rgba(0, 0, 0, .72) !important;
+}
+.download-card,
+.card-links a,
+.card-links button,
+.enter-ring {
+  background:
+    linear-gradient(150deg, rgba(255, 255, 255, .17), rgba(255, 255, 255, .045) 46%, rgba(168, 140, 255, .10)) !important;
+}
+
+/* 按压透镜放大：按下时内容轻微放大 + 高光增强，松手回弹 */
+.card-links a:active,
+.card-links button:active,
+.download-card:active {
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, .55),
+    inset 0 -4px 14px rgba(255, 255, 255, .24),
+    0 6px 18px -10px rgba(168, 140, 255, .55) !important;
+}
+.card-links a:active > *,
+.card-links button:active > *,
+.download-card:active > * {
+  transform: scale(1.05);
+  transition: transform .18s var(--spring);
+}
+.enter.is-pressed .enter-ring {
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, .6),
+    inset 0 -4px 14px rgba(255, 255, 255, .3),
+    0 0 28px rgba(168, 140, 255, .5) !important;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .card-links a:hover,
+  .card-links button:hover,
+  .download-card:hover {
+    box-shadow:
+      inset 0 1.5px 0 rgba(255, 255, 255, .5),
+      inset 1px 0 0 rgba(168, 200, 255, .3),
+      inset -1px 0 0 rgba(255, 150, 220, .3),
+      inset 0 -4px 12px rgba(255, 255, 255, .2),
+      0 18px 40px -16px rgba(123, 104, 238, .6) !important;
+  }
 }
