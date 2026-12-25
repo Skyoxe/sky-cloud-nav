@@ -1142,7 +1142,7 @@ a:focus, button:focus, [role="button"]:focus { outline: none; }
 }
 
 /* ============================================================
- * 夏夏动效库手法轻量移植 20261225c
+ * 夏夏动效库手法轻量移植 20261226a
  * 折射高光(23-card-pricing) · 弹簧按压(29-button-slam/35-like-jelly)
  * 流光扫过(30-loading-ring) · 磁吸(01-rm11-04) · 弹窗果冻(26-switch-jelly)
  * 桌面指针跟随高光+磁吸；手机按下触点高光+滚动果冻弹入；零新增模糊层
@@ -1258,7 +1258,7 @@ a:focus, button:focus, [role="button"]:focus { outline: none; }
 }
 
 /* ============================================================
- * 真·液态玻璃 20261225c
+ * 真·液态玻璃 20261226a
  * 彩色折射描边 + 镜片厚度底反射 + 按压透镜放大 + 背景流动光晕
  * 不新增任何 backdrop-filter；折射靠渐变描边与高光，流动靠 transform
  * ============================================================ */
@@ -1355,3 +1355,84 @@ a:focus, button:focus, [role="button"]:focus { outline: none; }
       0 18px 40px -16px rgba(123, 104, 238, .6) !important;
   }
 }
+
+/* ============================================================
+ * 高刷流畅优化 20261226a（自适应 60/90/120Hz）
+ * 目标：每一帧只剩 GPU 合成(transform/opacity)，零逐帧重绘(paint)
+ *  1) 巨型光晕改静态彩色渐变，去掉常驻 transform 动画
+ *  2) 头像波浪去 drop-shadow 滤镜与 stroke-width 呼吸，只留纯旋转
+ *  3) 折射高光由「改渐变坐标」改为「固定渐变 + translate3d 位移」
+ *  4) 去除泛滥的常驻 will-change 与按压子元素缩放
+ * 视觉与全部功能（液态玻璃/音乐/教程/链接/弹窗）保持不变
+ * ============================================================ */
+:root {
+  --gx: -40px;
+  --gy: -90px;
+}
+
+/* 1) 背景光晕：保留静态彩色弥散（玻璃仍有内容可折射），关掉常驻动画与合成层占用 */
+.ambient-glow .glow-orb {
+  animation: none !important;
+  will-change: auto !important;
+}
+.orb-a { transform: translate3d(6vmax, 5vmax, 0) scale(1.06); }
+.orb-b { transform: translate3d(-6vmax, 7vmax, 0) scale(.98); }
+.orb-c { transform: translate3d(5vmax, -6vmax, 0) scale(1.04); }
+
+/* 2) 头像波浪：去掉每帧重算的 SVG drop-shadow 滤镜；去掉 stroke-width 呼吸（触发重绘） */
+.wave-path {
+  filter: none !important;
+  will-change: transform;
+}
+.avatar-music:not(.is-paused) .wave-1 { animation: wave-spin-a 7s linear infinite !important; }
+.avatar-music:not(.is-paused) .wave-2 { animation: wave-spin-b 9s linear infinite !important; }
+.avatar-music:not(.is-paused) .wave-3 { animation: wave-spin-a 11s linear infinite reverse !important; }
+
+/* 3) 折射高光：固定渐变亮斑 + translate3d 位移（只改 transform/opacity，零重绘） */
+.card::after,
+.download-card::after,
+.card-links a::after,
+.card-links button::after {
+  content: "";
+  position: absolute;
+  inset: auto;
+  left: 0;
+  top: 0;
+  width: 260px;
+  height: 180px;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 0;
+  background: radial-gradient(circle at 50% 50%, rgba(255, 255, 255, .34), transparent 70%) !important;
+  transform: translate3d(var(--gx), var(--gy), 0);
+  opacity: var(--prox);
+  transition: opacity .28s ease;
+  will-change: transform, opacity;
+}
+.card::after { border-radius: 50%; }
+
+/* 4) 按压反馈：去掉子元素逐层缩放（多合成层），整体果冻动画已由 jelly-press 承担 */
+.card-links a:active > *,
+.card-links button:active > *,
+.download-card:active > * { transform: none !important; transition: none !important; }
+
+/* 5) 去除常驻 will-change 合成层泛滥：transform 动画期间浏览器会自动提升 */
+.card,
+.notice,
+.download-card,
+.card-links a,
+.card-links button,
+.enter-ring {
+  will-change: auto !important;
+}
+
+/* 6) 手机端：全屏遮罩不做实时模糊，弹窗打开/滚动都跟手 */
+@media (max-width: 768px) {
+  .qr-backdrop {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+}
+
+/* 折射亮斑位移时裁切在名片卡圆角内，避免高光溢出卡片边缘 */
+.card { overflow: hidden; }
