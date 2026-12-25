@@ -1,7 +1,8 @@
 /* ============================================================
- * 夏夏动效库 · 轻量指针/触摸驱动 20261225c
- * 折射高光(23-card-pricing) + 磁吸(01-rm11-04) + 果冻弹入
- * 桌面：指针跟随高光 + 磁吸；手机：按下触点高光 + 滑动弹入
+ * 夏夏动效库 · 轻量指针/触摸驱动 20261226a（高刷流畅版）
+ * 折射高光改为「固定渐变 + translate3d 位移」纯合成层，
+ * 只改 transform / opacity，零逐帧重绘(paint)，自适应 60/90/120Hz。
+ * 桌面：指针跟随高光 + 磁吸；手机：按下触点高光 + 滚动果冻弹入。
  * rAF 节流、无常驻循环；不触碰音频/教程/滚动逻辑。
  * ============================================================ */
 (() => {
@@ -11,8 +12,9 @@
   const fine = matchMedia("(hover: hover) and (pointer: fine)").matches;
   const SEL = ".card, .download-card, .card-links a, .card-links button, .enter";
   const MAG_SEL = ".card-links a, .card-links button, .download-card";
+  /* 与 style.css 中高光伪元素的尺寸保持一致，用于把亮斑中心对齐触点 */
+  const GLINT_W = 260, GLINT_H = 180;
 
-  /* ---------- A. 折射高光 + 磁吸 ---------- */
   let active = null;
   let pending = null;
   let raf = 0;
@@ -21,8 +23,6 @@
   function clear(el) {
     if (!el) return;
     el.classList.remove("is-glint");
-    el.style.setProperty("--mx", "18%");
-    el.style.setProperty("--my", "0%");
     el.style.setProperty("--prox", ".45");
     el.style.setProperty("--magx", "0px");
     el.style.setProperty("--magy", "0px");
@@ -33,10 +33,11 @@
     if (!pending) return;
     const { el, x, y } = pending;
     const r = el.getBoundingClientRect();
-    const px = Math.max(0, Math.min(100, ((x - r.left) / r.width) * 100));
-    const py = Math.max(0, Math.min(100, ((y - r.top) / r.height) * 100));
-    el.style.setProperty("--mx", px.toFixed(1) + "%");
-    el.style.setProperty("--my", py.toFixed(1) + "%");
+    /* 亮斑中心对齐触点：只写 transform 变量，绝不改渐变坐标 */
+    const gx = (x - r.left) - GLINT_W / 2;
+    const gy = (y - r.top) - GLINT_H / 2;
+    el.style.setProperty("--gx", gx.toFixed(1) + "px");
+    el.style.setProperty("--gy", gy.toFixed(1) + "px");
     el.style.setProperty("--prox", "1");
     el.classList.add("is-glint");
     if (fine && el.matches(MAG_SEL)) {
@@ -48,7 +49,7 @@
   }
 
   if (fine) {
-    /* 桌面：指针跟随高光 + 磁吸 */
+    /* 桌面：指针跟随高光 + 磁吸（rAF 节流，每帧最多一次） */
     document.addEventListener("pointermove", (e) => {
       if (e.pointerType !== "mouse") return;
       const el = e.target.closest(SEL);
@@ -76,7 +77,7 @@
     document.addEventListener("pointercancel", fade, { passive: true });
   }
 
-  /* ---------- B. 滚动进入视口的果冻弹入（手机滑动可见） ---------- */
+  /* ---------- 滚动进入视口的果冻弹入（手机滑动可见） ---------- */
   if (!("IntersectionObserver" in window)) return;
   const main = document.getElementById("main");
   if (!main) return;
@@ -93,7 +94,6 @@
     targets.forEach((t) => io.observe(t));
   }
 
-  /* 等进入主屏后再观察，避免开场就把视口外的动画播掉 */
   if (main.classList.contains("is-visible")) startReveal();
   else {
     const mo = new MutationObserver(() => {
