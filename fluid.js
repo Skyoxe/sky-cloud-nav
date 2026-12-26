@@ -60,7 +60,9 @@ try {
   if (lose && lose.getExtension('WEBGL_lose_context')) lose.getExtension('WEBGL_lose_context').loseContext();
 } catch (e) { webglOK = false; }
 const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-if (!webglOK || reduceMotion) {
+/* 手机端彻底停用常驻 WebGL 流体：每帧 20+ 个全屏 shader pass 是滑动/点击掉帧主因，
+   改用静态彩色光晕 + 静态折射贴图，视觉接近但零逐帧 GPU 开销 */
+if (!webglOK || reduceMotion || isMobile()) {
   document.body.classList.add('no-webgl');
   window.__fluidFailed = true;
   window.__fluidStop = function () {};
