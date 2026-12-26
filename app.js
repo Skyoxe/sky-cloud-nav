@@ -130,13 +130,6 @@
     const paths = Array.prototype.slice.call(document.querySelectorAll(".wave-path"));
     if (!paths.length) return;
     const cx = 110, cy = 110, steps = 144;
-    /* 预计算角度三角表，避免每帧 435 次 Math.cos/sin */
-    const cosA = new Float32Array(steps + 1), sinA = new Float32Array(steps + 1), angA = new Float32Array(steps + 1);
-    for (let i = 0; i <= steps; i += 1) {
-      const a = (i / steps) * Math.PI * 2;
-      angA[i] = a; cosA[i] = Math.cos(a); sinA[i] = Math.sin(a);
-    }
-    const smallScreen = matchMedia("(max-width: 768px)").matches;
     /* 基线半径贴近头像，尖峰向外伸出。每条环：基线R、尖峰数n、尖峰高度amp、种子 */
     const cfg = [
       { R: 66, n: 7, amp: 34, seed: 11 },
@@ -172,10 +165,11 @@
         const ring = rings[r];
         let d = "";
         for (let i = 0; i <= steps; i += 1) {
+          const a = (i / steps) * Math.PI * 2;
           let bump = 0;
           for (let k = 0; k < ring.peaks.length; k += 1) {
             const p = ring.peaks[k];
-            let diff = Math.abs(angA[i] - p.a);
+            let diff = Math.abs(a - p.a);
             if (diff > Math.PI) diff = Math.PI * 2 - diff;
             if (diff >= p.w) continue;                 /* 尖峰之外是平基线，直接跳过 */
             /* 尖顶三角脉冲：1-|diff|/w，取幂让峰顶更尖、两侧更陡（心电图感） */
@@ -186,20 +180,19 @@
             bump += p.h * pulse * spike;
           }
           const r2 = ring.R + bump;
-          d += (i === 0 ? "M" : "L") + (cx + r2 * cosA[i]).toFixed(1) + " " + (cy + r2 * sinA[i]).toFixed(1);
+          d += (i === 0 ? "M" : "L") + (cx + r2 * Math.cos(a)).toFixed(2) + " " + (cy + r2 * Math.sin(a)).toFixed(2);
         }
         ring.path.setAttribute("d", d + "Z");
       }
     }
 
-    /* 手机端 30fps、桌面 60fps：SVG 路径重绘是主线程开销，降频后尖峰弹跳依旧跟手 */
-    const MIN_STEP_MS = smallScreen ? 33 : 16;
+    /* 60fps 顺滑弹跳；尖峰算法很轻，配合降步数保持流畅 */
     let raf = 0, last = 0, running = false;
     const bgm = document.getElementById("bgm");
     function isPlaying() { return bgm && !bgm.paused && !document.hidden; }
     function loop(now) {
       if (!running) return;
-      if (now - last >= MIN_STEP_MS) { last = now; draw(now); }
+      if (now - last >= 16) { last = now; draw(now); }
       raf = requestAnimationFrame(loop);
     }
     function start() { if (running || !isPlaying()) return; running = true; raf = requestAnimationFrame(loop); }
@@ -224,8 +217,6 @@
     if (bg) bg.style.opacity = "0";
     if (window.__fluidStop) window.__fluidStop();
     stopFlow();
-    const fv = document.getElementById("fluidVideo");
-    if (fv) fv.pause();
     setTimeout(() => { intro.style.display = "none"; }, 950);
     /* 进入主屏即播放音乐：music.js 接管，用户点击触发符合自动播放策略 */
     playOnEnter();
@@ -453,10 +444,6 @@
 
   /* 六、2D 光雾降级：仅在 WebGL 流体不可用时启用 */
   const useFallback = document.body.classList.contains("no-webgl") || !!window.__fluidFailed;
-  if (useFallback) {
-    const fv = document.getElementById("fluidVideo");
-    if (fv) fv.play().catch(() => {});
-  }
   const ctx = flow.getContext("2d", { alpha: true });
   const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const small = matchMedia("(max-width: 768px)").matches;
@@ -575,8 +562,6 @@
 
   function startFlow() {
     if (!useFallback || running || reduceMotion || entered) return;
-    /* 手机端只绘制一帧静态光斑，不启动常驻 rAF 循环，保证滚动/点击跟手 */
-    if (small) { draw(performance.now()); return; }
     running = true;
     frameId = requestAnimationFrame(draw);
   }
@@ -590,7 +575,7 @@
     resizeFlow();
     initOrbs();
     window.addEventListener("resize", () => { resizeFlow(); initOrbs(); }, { passive: true });
-    if (!small) window.addEventListener("pointermove", onMove, { passive: true });
+    window.addEventListener("pointermove", onMove, { passive: true });
     document.addEventListener("visibilitychange", () => {
       if (document.hidden) stopFlow();
       else startFlow();
