@@ -562,6 +562,8 @@
 
   function startFlow() {
     if (!useFallback || running || reduceMotion || entered) return;
+    /* 手机端只绘制一帧静态光斑，不启动常驻 rAF 循环，保证滚动/点击跟手 */
+    if (small) { draw(performance.now()); return; }
     running = true;
     frameId = requestAnimationFrame(draw);
   }
@@ -575,7 +577,7 @@
     resizeFlow();
     initOrbs();
     window.addEventListener("resize", () => { resizeFlow(); initOrbs(); }, { passive: true });
-    window.addEventListener("pointermove", onMove, { passive: true });
+    if (!small) window.addEventListener("pointermove", onMove, { passive: true });
     document.addEventListener("visibilitychange", () => {
       if (document.hidden) stopFlow();
       else startFlow();
