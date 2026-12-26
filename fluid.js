@@ -60,7 +60,6 @@ try {
   if (lose && lose.getExtension('WEBGL_lose_context')) lose.getExtension('WEBGL_lose_context').loseContext();
 } catch (e) { webglOK = false; }
 const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-/* 手机端仍保留流体云，但用低分辨率 + 限帧 + 精简 pass 保证跟手 */
 if (!webglOK || reduceMotion) {
   document.body.classList.add('no-webgl');
   window.__fluidFailed = true;
@@ -69,7 +68,7 @@ if (!webglOK || reduceMotion) {
   return;
 }
 /* 缓存 DPR 上限，避免每帧 resizeCanvas 重复跑 isMobile() 正则（isMobile 为函数声明，已提升） */
-const PIXEL_RATIO_CAP = isMobile() ? 0.85 : 2;
+const PIXEL_RATIO_CAP = isMobile() ? 1.25 : 2;
 resizeCanvas();
 
 function pointerPrototype() {
@@ -102,25 +101,15 @@ try {
 }
 
 if (isMobile()) {
-	/* 手机端深度精简：每帧全屏 pass 从 ~20 降到 ~10，保留拨动交互与彩色流动 */
-	config.DYE_RESOLUTION = 192;
-	config.SIM_RESOLUTION = 48;
-	config.PRESSURE_ITERATIONS = 4;
-	config.CURL = 0;                 /* 跳过涡旋两轮 pass，靠更大的推力维持拨动感 */
-	config.SPLAT_FORCE = 7500;
-	config.BLOOM = false;
-	config.SUNRAYS = false;
-	config.SHADING = false;
+	/* 流畅优化：进一步降低模拟/染料分辨率与迭代次数，手机滑动更跟手 */
+	config.DYE_RESOLUTION = 384;
+	config.SIM_RESOLUTION = 96;
+	config.SUNRAYS = false;              /* 小屏几乎看不出光射线，省一轮全屏渲染 */
+	config.BLOOM_ITERATIONS = 4;
+	config.PRESSURE_ITERATIONS = 12;
 }
-/* 旧版在缺少浮点线性过滤时会把染料分辨率强行提到 512，手机端性能暴跌；
-   手机保持低分辨率走手动双线性采样，桌面才套用原兜底 */
-if (!ext.supportLinearFiltering && !isMobile()) {
+if (!ext.supportLinearFiltering) {
 	config.DYE_RESOLUTION = 512;
-	config.SHADING = false;
-	config.BLOOM = false;
-	config.SUNRAYS = false;
-}
-if (!ext.supportLinearFiltering && isMobile()) {
 	config.SHADING = false;
 	config.BLOOM = false;
 	config.SUNRAYS = false;
@@ -1006,8 +995,8 @@ function updateKeywords() {
 
 let lastUpdateTime = Date.now();
 let lastRenderTime = 0;
-/* 限帧：手机 ~30fps、桌面 ~60fps，兼顾流体云观感与点击/滑动跟手 */
-const MIN_FRAME_MS = isMobile() ? 33 : 15;
+/* 高刷屏(90/120Hz)节流：流体背景约 60fps 即可，省一半 GPU 让点击/切换更跟手 */
+const MIN_FRAME_MS = 15;
 let colorUpdateTimer = 0.0;
 
 const changeColor = () => {
@@ -1024,7 +1013,7 @@ const initBackground = () => {
 	initFramebuffers();
 	/* 开场（对齐 xixia666 参考站）：一次性在全屏随机泼 5~24 团彩色云，
 	   每团方向随机，随后靠流体自然演化；不做定时扫屏、不做定向喷射 */
-	multipleSplats(isMobile() ? 8 : (parseInt(Math.random() * 20) + 5));
+	multipleSplats(parseInt(Math.random() * 20) + 5);
 	update(true);
 }
 
@@ -1104,21 +1093,19 @@ function step(dt) {
 	gl.disable(gl.BLEND);
 	gl.viewport(0, 0, velocity.width, velocity.height);
 
-	if (config.CURL > 0) {
-		curlProgram.bind();
-		gl.uniform2f(curlProgram.uniforms.texelSize, velocity.texelSizeX, velocity.texelSizeY);
-		gl.uniform1i(curlProgram.uniforms.uVelocity, velocity.read.attach(0));
-		blit(curl.fbo);
+	curlProgram.bind();
+	gl.uniform2f(curlProgram.uniforms.texelSize, velocity.texelSizeX, velocity.texelSizeY);
+	gl.uniform1i(curlProgram.uniforms.uVelocity, velocity.read.attach(0));
+	blit(curl.fbo);
 
-		vorticityProgram.bind();
-		gl.uniform2f(vorticityProgram.uniforms.texelSize, velocity.texelSizeX, velocity.texelSizeY);
-		gl.uniform1i(vorticityProgram.uniforms.uVelocity, velocity.read.attach(0));
-		gl.uniform1i(vorticityProgram.uniforms.uCurl, curl.attach(1));
-		gl.uniform1f(vorticityProgram.uniforms.curl, config.CURL);
-		gl.uniform1f(vorticityProgram.uniforms.dt, dt);
-		blit(velocity.write.fbo);
-		velocity.swap();
-	}
+	vorticityProgram.bind();
+	gl.uniform2f(vorticityProgram.uniforms.texelSize, velocity.texelSizeX, velocity.texelSizeY);
+	gl.uniform1i(vorticityProgram.uniforms.uVelocity, velocity.read.attach(0));
+	gl.uniform1i(vorticityProgram.uniforms.uCurl, curl.attach(1));
+	gl.uniform1f(vorticityProgram.uniforms.curl, config.CURL);
+	gl.uniform1f(vorticityProgram.uniforms.dt, dt);
+	blit(velocity.write.fbo);
+	velocity.swap();
 
 	divergenceProgram.bind();
 	gl.uniform2f(divergenceProgram.uniforms.texelSize, velocity.texelSizeX, velocity.texelSizeY);
