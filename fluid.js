@@ -60,9 +60,8 @@ try {
   if (lose && lose.getExtension('WEBGL_lose_context')) lose.getExtension('WEBGL_lose_context').loseContext();
 } catch (e) { webglOK = false; }
 const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-/* 手机端彻底停用常驻 WebGL 流体：每帧 20+ 个全屏 shader pass 是滑动/点击掉帧主因，
-   改用静态彩色光晕 + 静态折射贴图，视觉接近但零逐帧 GPU 开销 */
-if (!webglOK || reduceMotion || isMobile()) {
+/* 手机端仍保留流体云，但用低分辨率 + 限帧 + 精简 pass 保证跟手 */
+if (!webglOK || reduceMotion) {
   document.body.classList.add('no-webgl');
   window.__fluidFailed = true;
   window.__fluidStop = function () {};
@@ -70,7 +69,7 @@ if (!webglOK || reduceMotion || isMobile()) {
   return;
 }
 /* 缓存 DPR 上限，避免每帧 resizeCanvas 重复跑 isMobile() 正则（isMobile 为函数声明，已提升） */
-const PIXEL_RATIO_CAP = isMobile() ? 1.25 : 2;
+const PIXEL_RATIO_CAP = isMobile() ? 1 : 2;
 resizeCanvas();
 
 function pointerPrototype() {
@@ -103,12 +102,13 @@ try {
 }
 
 if (isMobile()) {
-	/* 流畅优化：进一步降低模拟/染料分辨率与迭代次数，手机滑动更跟手 */
-	config.DYE_RESOLUTION = 384;
-	config.SIM_RESOLUTION = 96;
-	config.SUNRAYS = false;              /* 小屏几乎看不出光射线，省一轮全屏渲染 */
-	config.BLOOM_ITERATIONS = 4;
-	config.PRESSURE_ITERATIONS = 12;
+	/* 手机端精简：保留流体云观感，去掉最贵的多轮全屏泛光/光射线，降低模拟与迭代分辨率 */
+	config.DYE_RESOLUTION = 256;
+	config.SIM_RESOLUTION = 64;
+	config.PRESSURE_ITERATIONS = 8;
+	config.BLOOM = false;
+	config.SUNRAYS = false;
+	config.SHADING = false;
 }
 if (!ext.supportLinearFiltering) {
 	config.DYE_RESOLUTION = 512;
@@ -997,8 +997,8 @@ function updateKeywords() {
 
 let lastUpdateTime = Date.now();
 let lastRenderTime = 0;
-/* 高刷屏(90/120Hz)节流：流体背景约 60fps 即可，省一半 GPU 让点击/切换更跟手 */
-const MIN_FRAME_MS = 15;
+/* 限帧：手机 ~30fps、桌面 ~60fps，兼顾流体云观感与点击/滑动跟手 */
+const MIN_FRAME_MS = isMobile() ? 32 : 15;
 let colorUpdateTimer = 0.0;
 
 const changeColor = () => {
@@ -1015,7 +1015,7 @@ const initBackground = () => {
 	initFramebuffers();
 	/* 开场（对齐 xixia666 参考站）：一次性在全屏随机泼 5~24 团彩色云，
 	   每团方向随机，随后靠流体自然演化；不做定时扫屏、不做定向喷射 */
-	multipleSplats(parseInt(Math.random() * 20) + 5);
+	multipleSplats(isMobile() ? 10 : (parseInt(Math.random() * 20) + 5));
 	update(true);
 }
 
