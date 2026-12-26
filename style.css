@@ -1596,7 +1596,7 @@ a:focus, button:focus, [role="button"]:focus { outline: none; }
   inset: 0;
   border-radius: inherit;
   padding: 0;
-  background: url("assets/drop-lens.png?v=20261226f") center / 100% 100% no-repeat;
+  background: url("assets/drop-lens.png?v=20261226g") center / 100% 100% no-repeat;
   -webkit-mask: none;
   mask: none;
   opacity: 1;
@@ -1605,7 +1605,7 @@ a:focus, button:focus, [role="button"]:focus { outline: none; }
 }
 /* 并排半宽按钮用匹配比例的折射贴图，圆角与边框厚度均匀 */
 .card-links li.row-pair > *::before {
-  background: url("assets/drop-lens-pair.png?v=20261226f") center / 100% 100% no-repeat;
+  background: url("assets/drop-lens-pair.png?v=20261226g") center / 100% 100% no-repeat;
 }
 /* 按压时折射环增亮（水滴被捏，色散增强） */
 .card-links a:active::before,
