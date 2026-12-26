@@ -224,6 +224,8 @@
     if (bg) bg.style.opacity = "0";
     if (window.__fluidStop) window.__fluidStop();
     stopFlow();
+    const fv = document.getElementById("fluidVideo");
+    if (fv) fv.pause();
     setTimeout(() => { intro.style.display = "none"; }, 950);
     /* 进入主屏即播放音乐：music.js 接管，用户点击触发符合自动播放策略 */
     playOnEnter();
