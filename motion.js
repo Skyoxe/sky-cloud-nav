@@ -1,5 +1,5 @@
 /* ============================================================
- * 夏夏动效库 · 轻量指针/触摸驱动 20261226e（高刷流畅版）
+ * 夏夏动效库 · 轻量指针/触摸驱动 20261226f（高刷流畅版）
  * 折射高光改为「固定渐变 + translate3d 位移」纯合成层，
  * 只改 transform / opacity，零逐帧重绘(paint)，自适应 60/90/120Hz。
  * 桌面：指针跟随高光 + 磁吸；手机：按下触点高光 + 滚动果冻弹入。
@@ -23,7 +23,7 @@
   function clear(el) {
     if (!el) return;
     el.classList.remove("is-glint");
-    el.style.setProperty("--prox", ".45");
+    el.style.setProperty("--prox", "0");
     el.style.setProperty("--magx", "0px");
     el.style.setProperty("--magy", "0px");
   }
