@@ -415,9 +415,8 @@
     if (!el) return;
     el.classList.add("tapped");
     el.classList.remove("is-pressed");
-    void el.offsetWidth; /* 重启弹簧动画，连续点击也有回弹 */
     el.classList.add("is-pressed");
-    setTimeout(() => el.classList.remove("is-pressed"), 540);
+    setTimeout(() => el.classList.remove("is-pressed"), 220);
   });
 
   /* 统一事件委托 */
