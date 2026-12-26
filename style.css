@@ -1614,3 +1614,20 @@ a:focus, button:focus, [role="button"]:focus { outline: none; }
 
 /* 点头像/卡片空白处不再出现白色触点光斑：仅按钮保留折射高光 */
 .card::after { display: none !important; }
+
+/* ============================================================
+ * 流体云：预渲染循环视频，硬件解码播放（视觉还原原流体引擎，零逐帧 WebGL 开销）
+ * ============================================================ */
+.fluid-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  z-index: 0;
+  pointer-events: none;
+  transition: opacity .6s ease;
+}
+.intro.is-gone .fluid-video { opacity: 0; }
+#background, #flow { display: none !important; }
