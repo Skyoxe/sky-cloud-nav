@@ -112,8 +112,15 @@ if (isMobile()) {
 	config.SUNRAYS = false;
 	config.SHADING = false;
 }
-if (!ext.supportLinearFiltering) {
+/* 旧版在缺少浮点线性过滤时会把染料分辨率强行提到 512，手机端性能暴跌；
+   手机保持低分辨率走手动双线性采样，桌面才套用原兜底 */
+if (!ext.supportLinearFiltering && !isMobile()) {
 	config.DYE_RESOLUTION = 512;
+	config.SHADING = false;
+	config.BLOOM = false;
+	config.SUNRAYS = false;
+}
+if (!ext.supportLinearFiltering && isMobile()) {
 	config.SHADING = false;
 	config.BLOOM = false;
 	config.SUNRAYS = false;
