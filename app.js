@@ -453,6 +453,10 @@
 
   /* 六、2D 光雾降级：仅在 WebGL 流体不可用时启用 */
   const useFallback = document.body.classList.contains("no-webgl") || !!window.__fluidFailed;
+  if (useFallback) {
+    const fv = document.getElementById("fluidVideo");
+    if (fv) fv.play().catch(() => {});
+  }
   const ctx = flow.getContext("2d", { alpha: true });
   const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const small = matchMedia("(max-width: 768px)").matches;
