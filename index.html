@@ -9,17 +9,17 @@
   <meta property="og:description" content="与光相遇 · 资源直达。">
   <title>Sky·光遇 · 网盘导航</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="style.css?v=20261226j">
+  <link rel="stylesheet" href="style.css?v=20261226k">
 </head>
 <body>
 
   <!-- ====== 首屏 ====== -->
   <section class="intro" id="intro">
-    <canvas id="background" aria-hidden="true" style="display:none"></canvas>
-    <canvas id="flow" aria-hidden="true" style="display:none"></canvas>
-    <video class="fluid-video" id="fluidVideo" autoplay loop muted playsinline preload="auto" aria-hidden="true">
-      <source src="assets/fluid-cloud.webm?v=20261226j" type="video/webm">
-      <source src="assets/fluid-cloud.mp4?v=20261226j" type="video/mp4">
+    <canvas id="background" aria-hidden="true"></canvas>
+    <canvas id="flow" aria-hidden="true"></canvas>
+    <video class="fluid-video" id="fluidVideo" loop muted playsinline preload="none" aria-hidden="true">
+      <source src="assets/fluid-cloud.webm?v=20261226k" type="video/webm">
+      <source src="assets/fluid-cloud.mp4?v=20261226k" type="video/mp4">
     </video>
     <div class="intro-veil" aria-hidden="true"></div>
     <div class="intro-inner">
@@ -68,7 +68,7 @@
             </span>
             <img class="card-avatar" src="assets/avatar.png" alt="Sky·光遇 头像">
           </button>
-          <audio id="bgm" src="assets/bgm.m4a?v=20261226j" loop preload="auto" playsinline></audio>
+          <audio id="bgm" src="assets/bgm.m4a?v=20261226k" loop preload="auto" playsinline></audio>
           <h1 id="card-title">Sky·光遇</h1>
           <p class="card-slogan" id="card-slogan"></p>
           <ul class="card-links" id="card-links"></ul>
@@ -115,9 +115,10 @@
     <iframe id="tutorialFrame" class="tutorial-frame" title="教程" allow="autoplay; fullscreen; encrypted-media"></iframe>
   </div>
 
-  <script src="links.js?v=20261226j"></script>
-  <script src="music.js?v=20261226j"></script>
-  <script src="motion.js?v=20261226j"></script>
-  <script src="app.js?v=20261226j"></script>
+  <script src="fluid.js?v=20261226k"></script>
+  <script src="links.js?v=20261226k"></script>
+  <script src="music.js?v=20261226k"></script>
+  <script src="motion.js?v=20261226k"></script>
+  <script src="app.js?v=20261226k"></script>
 </body>
 </html>
