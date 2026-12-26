@@ -1,5 +1,5 @@
 /* ============================================================
- * 夏夏动效库 · 轻量指针/触摸驱动 20261226f（高刷流畅版）
+ * 夏夏动效库 · 轻量指针/触摸驱动 20261226h（高刷流畅版）
  * 折射高光改为「固定渐变 + translate3d 位移」纯合成层，
  * 只改 transform / opacity，零逐帧重绘(paint)，自适应 60/90/120Hz。
  * 桌面：指针跟随高光 + 磁吸；手机：按下触点高光 + 滚动果冻弹入。
@@ -10,7 +10,7 @@
   if (reduce) return;
 
   const fine = matchMedia("(hover: hover) and (pointer: fine)").matches;
-  const SEL = ".card, .download-card, .card-links a, .card-links button, .enter";
+  const SEL = ".download-card, .card-links a, .card-links button, .enter";
   const MAG_SEL = ".card-links a, .card-links button, .download-card";
   /* 与 style.css 中高光伪元素的尺寸保持一致，用于把亮斑中心对齐触点 */
   const GLINT_W = 260, GLINT_H = 180;
